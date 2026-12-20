@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# flakeos:summary=Restore the preinstalled FlakeOS applications (web apps, TUIs, and selected packages).
+# flakeos:requires-sudo=true
+
+if gum confirm --affirmative "$(flakeos-i18n common.yes)" --negative "$(flakeos-i18n common.no)" "$(flakeos-i18n preinstalls.confirmRestore)"; then
+  echo -e "Restoring preinstalled FlakeOS applications...\n"
+
+  # Recreates the shipped .desktop launchers (web apps and TUIs).
+  flakeos-refresh-applications || exit 1
+
+  # Mirrors the list in flakeos-remove-preinstalls; both track flakeos-base.packages
+  if ! flakeos-pkg-add \
+    aether \
+    cliamp \
+    libreoffice-fresh \
+    obsidian \
+    omacut \
+    monologue \
+    omacalc \
+    omawrite \
+    hype \
+    signed \
+    fantasi \
+    flowtunes; then
+    echo -e "\nPreinstalls are still marked as removed. Fix the errors above and try again."
+    exit 1
+  fi
+
+  # Last, so a failure above leaves the opt-out intact rather than restoring
+  # keybindings for apps that never came back
+  rm -f ~/.local/state/flakeos/preinstalls-removed
+  flakeos-restart-hyprctl
+fi

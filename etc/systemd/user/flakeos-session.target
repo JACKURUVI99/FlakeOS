@@ -1,0 +1,11 @@
+[Unit]
+Description=FlakeOS graphical session
+Requires=graphical-session-pre.target flakeos-hyprland.service
+Wants=xdg-desktop-autostart.target
+After=graphical-session-pre.target flakeos-hyprland.service
+BindsTo=graphical-session.target
+Before=graphical-session.target xdg-desktop-autostart.target
+PropagatesStopTo=graphical-session.target xdg-desktop-autostart.target
+Conflicts=flakeos-session-shutdown.target
+Before=flakeos-session-shutdown.target
+StopWhenUnneeded=yes

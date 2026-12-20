@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# flakeos:summary=Prompt for confirmation before starting an update
+
+gum style --border normal --padding "1 2" \
+  "$(flakeos-i18n update.ready)" \
+  "" \
+  "• $(flakeos-i18n update.cannotStop)" \
+  "• $(flakeos-i18n update.connectPower)" \
+  "" \
+  "$(flakeos-i18n update.whatsNew "https://github.com/omacom/flakeos/releases/latest")"
+
+echo
+
+if ! gum confirm --affirmative "$(flakeos-i18n common.yes)" --negative "$(flakeos-i18n common.no)" "$(flakeos-i18n update.continue)"; then
+  echo "$(flakeos-i18n update.cancelled)"
+  exit 1
+fi

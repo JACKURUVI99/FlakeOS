@@ -1,0 +1,6 @@
+[Unit]
+Description=Shutdown FlakeOS graphical session
+DefaultDependencies=no
+Conflicts=graphical-session-pre.target graphical-session.target xdg-desktop-autostart.target flakeos-session.target flakeos-hyprland.service
+After=graphical-session-pre.target graphical-session.target xdg-desktop-autostart.target flakeos-session.target flakeos-hyprland.service
+StopWhenUnneeded=yes

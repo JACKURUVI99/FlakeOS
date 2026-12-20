@@ -1,0 +1,32 @@
+[Unit]
+Description=Hyprland Wayland compositor (FlakeOS)
+Requires=graphical-session-pre.target
+After=graphical-session-pre.target
+BindsTo=flakeos-session.target
+Before=flakeos-session.target graphical-session.target
+PropagatesStopTo=flakeos-session.target graphical-session.target
+OnSuccess=flakeos-session-shutdown.target
+OnSuccessJobMode=replace-irreversibly
+OnFailure=flakeos-session-shutdown.target
+OnFailureJobMode=replace-irreversibly
+Conflicts=flakeos-session-shutdown.target
+Before=flakeos-session-shutdown.target
+CollectMode=inactive-or-failed
+
+[Service]
+Type=notify
+NotifyAccess=all
+ExecStart=/usr/bin/start-hyprland
+# Wait until WAYLAND_DISPLAY is published in systemd --user (via autostart.lua
+# or socket fallback for custom configs / safe mode) before releasing
+# graphical-session.target and units ordered After=flakeos-hyprland.service.
+ExecStartPost=/bin/bash -c 'exec "${FLAKEOS_PATH:-/usr/share/flakeos}/bin/flakeos-system-session" wait-ready'
+ExecStopPost=-/bin/bash -c 'exec "${FLAKEOS_PATH:-/usr/share/flakeos}/bin/flakeos-system-session" cleanup-env'
+Restart=no
+# Let start-hyprland stop the compositor before killing its shell clients.
+# Sending SIGTERM to the whole group removes the wallpaper during teardown.
+KillMode=mixed
+TimeoutStartSec=30
+TimeoutStopSec=10
+SyslogIdentifier=flakeos-hyprland
+Slice=session.slice

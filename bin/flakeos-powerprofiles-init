@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# flakeos:summary=Set the correct power profile on boot based on current AC/battery state.
+
+exec flakeos-powerprofiles-set autodetect

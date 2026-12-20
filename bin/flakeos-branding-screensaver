@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# flakeos:summary=Edit, set, or reset screensaver branding
+# flakeos:group=branding
+# flakeos:name=screensaver
+# flakeos:args=<image|text|reset>
+# flakeos:examples=flakeos branding screensaver image | flakeos branding screensaver text | flakeos branding screensaver reset
+
+set -euo pipefail
+
+case "${1:-}" in
+image)
+  image=$(flakeos-file-select --title "$(flakeos-i18n branding.pickScreensaverImage)" --extensions "png svg")
+  if flakeos-transcode-ascii "$image" ~/.config/flakeos/branding/screensaver.txt; then
+    flakeos-launch-screensaver force >/dev/null 2>&1
+  fi
+  ;;
+text)
+  flakeos-launch-editor ~/.config/flakeos/branding/screensaver.txt >/dev/null 2>&1 && flakeos-launch-screensaver force >/dev/null 2>&1
+  ;;
+reset)
+  cp "$FLAKEOS_PATH/logo.txt" ~/.config/flakeos/branding/screensaver.txt && flakeos-launch-screensaver force >/dev/null 2>&1
+  ;;
+*)
+  echo "Usage: flakeos-branding-screensaver <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

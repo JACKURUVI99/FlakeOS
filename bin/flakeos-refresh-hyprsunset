@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# flakeos:summary=Overwrite the user config for hyprsunset with the FlakeOS default and restart the service.
+
+flakeos-refresh-config hypr/hyprsunset.conf
+flakeos-restart-hyprsunset

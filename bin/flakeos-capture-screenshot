@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# flakeos:summary=Take a screenshot
+# flakeos:group=capture
+# flakeos:args=[smart|region|windows|fullscreen|scroll] [copy|save]
+# flakeos:examples=flakeos screenshot | flakeos capture screenshot region
+# flakeos:aliases=flakeos screenshot
+
+if [[ -n ${FLAKEOS_SCREENSHOT_DIR:-} && -z ${OMASNAP_SCREENSHOT_DIR:-} ]]; then
+  export OMASNAP_SCREENSHOT_DIR="$FLAKEOS_SCREENSHOT_DIR"
+fi
+
+# --notify announces saved shots with Open and Edit buttons instead of a
+# preview. Omasnap reads that toast's text from this catalog itself:
+#   flakeos-i18n capture.screenshotSaved, flakeos-i18n capture.screenshotSavedCopied,
+#   flakeos-i18n capture.screenshotOpen, flakeos-i18n capture.screenshotEdit
+omasnap_args=(--notify)
+for arg in "$@"; do
+  case "$arg" in
+    copy) omasnap_args+=(--copy) ;;
+    save) omasnap_args+=(--save) ;;
+    slurp) ;;
+    *) omasnap_args+=("$arg") ;;
+  esac
+done
+
+exec omasnap "${omasnap_args[@]}"

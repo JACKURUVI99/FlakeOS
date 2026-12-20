@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# flakeos:summary=Set the system time zone and refresh the Wi-Fi country
+# flakeos:args=<timezone>
+# flakeos:requires-sudo=true
+# flakeos:hidden=true
+
+(( $# == 1 )) || exit 1
+/usr/bin/timedatectl set-timezone -- "$1" && /usr/bin/flakeos-apply-wifi-country

@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=Save a screenshot of the phone's screen and print its path
+# flakeos:args=[--scale 0.5] [--jpeg] [--out path] [--device serial] [--json]
+# flakeos:examples=flakeos phone screenshot | flakeos phone screenshot --scale 1 --jpeg
+
+PYTHONPATH="$FLAKEOS_PATH/default/phone${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m flakeos_phone screenshot "$@"

@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# flakeos:summary=Edit, set, or reset About branding
+# flakeos:group=branding
+# flakeos:name=about
+# flakeos:args=<image|text|reset>
+# flakeos:examples=flakeos branding about image | flakeos branding about text | flakeos branding about reset
+
+set -euo pipefail
+
+case "${1:-}" in
+image)
+  image=$(flakeos-file-select --title "$(flakeos-i18n branding.pickAboutImage)" --extensions "png svg")
+  if flakeos-transcode-ascii "$image" ~/.config/flakeos/branding/about.txt --width 54 --height 26; then
+    flakeos-launch-about >/dev/null 2>&1
+  fi
+  ;;
+text)
+  flakeos-launch-editor ~/.config/flakeos/branding/about.txt >/dev/null 2>&1 && flakeos-launch-about >/dev/null 2>&1
+  ;;
+reset)
+  cp "$FLAKEOS_PATH/icon.txt" ~/.config/flakeos/branding/about.txt && flakeos-launch-about >/dev/null 2>&1
+  ;;
+*)
+  echo "Usage: flakeos-branding-about <image|text|reset>" >&2
+  exit 1
+  ;;
+esac

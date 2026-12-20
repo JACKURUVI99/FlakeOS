@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# flakeos:summary=Install the Basecamp CLI and set it up
+# flakeos:requires-sudo=true
+
+set -euo pipefail
+
+flakeos-pkg-add-curated basecamp-cli
+
+# Signs in and connects the coding agents it finds.
+basecamp setup

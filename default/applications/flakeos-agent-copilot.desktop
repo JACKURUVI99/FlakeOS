@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=GitHub Copilot
+Comment=Start GitHub Copilot in a terminal
+Exec=flakeos-agent --agent copilot --app-id=org.flakeos.copilot
+Icon=flakeos-agent-copilot
+X-FlakeOS-Titlebar-Icon=flakeos-agent-copilot-logo
+StartupWMClass=org.flakeos.copilot
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

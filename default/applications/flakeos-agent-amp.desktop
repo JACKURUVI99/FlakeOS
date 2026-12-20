@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Amp
+Comment=Start Amp in a terminal
+Exec=flakeos-agent --agent amp --app-id=org.flakeos.amp
+Icon=flakeos-agent-amp
+X-FlakeOS-Titlebar-Icon=flakeos-agent-amp-logo
+StartupWMClass=org.flakeos.amp
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

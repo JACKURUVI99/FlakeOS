@@ -1,0 +1,578 @@
+#!/bin/bash
+
+set -euo pipefail
+
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
+
+test_tmp=$(mktemp -d)
+trap 'rm -rf "$test_tmp"' EXIT
+
+mock_bin="$test_tmp/bin"
+test_home="$test_tmp/home"
+installed_dir="$test_tmp/installed"
+install_log="$test_tmp/install-log"
+terminal_log="$test_tmp/terminal-log"
+notification_log="$test_tmp/notification-log"
+setup_log="$test_tmp/setup-log"
+browser_file="$test_tmp/browser"
+mkdir -p "$mock_bin" "$test_home/.config" "$installed_dir"
+
+cat >"$mock_bin/flakeos-cmd-missing" <<'SH'
+#!/bin/bash
+[[ ! -e $FLAKEOS_TEST_INSTALLED_DIR/$1 ]]
+SH
+
+cat >"$mock_bin/flakeos-launch-floating-terminal-with-presentation" <<'SH'
+#!/bin/bash
+printf '%s\0' "$@" >"$FLAKEOS_TEST_TERMINAL_LOG"
+SH
+
+cat >"$mock_bin/flakeos-notification-send" <<'SH'
+#!/bin/bash
+printf '%s\0' "$@" >>"$FLAKEOS_TEST_NOTIFICATION_LOG"
+SH
+
+cat >"$mock_bin/flakeos-test-setup-call" <<'SH'
+#!/bin/bash
+printf '%s:%s\n' "${0##*/}" "$*" >>"$FLAKEOS_TEST_SETUP_LOG"
+[[ ${FLAKEOS_TEST_SETUP_FAIL:-} != "${0##*/}" ]]
+SH
+
+cat >"$mock_bin/sudo" <<'SH'
+#!/bin/bash
+printf 'sudo:%s\n' "$*" >>"$FLAKEOS_TEST_SETUP_LOG"
+[[ ${FLAKEOS_TEST_SETUP_FAIL:-} != "sudo" ]]
+SH
+
+cat >"$mock_bin/xdg-settings" <<'SH'
+#!/bin/bash
+case $1 in
+get) [[ -f $FLAKEOS_TEST_BROWSER_FILE ]] && cat "$FLAKEOS_TEST_BROWSER_FILE" ;;
+set)
+  printf '%s\n' "$3" >"$FLAKEOS_TEST_BROWSER_FILE"
+  # xdg-settings only answers an entry that is installed, so leave one behind
+  # for flakeos-cmd-default-browser to find.
+  mkdir -p "$HOME/.local/share/applications"
+  printf '[Desktop Entry]\nExec=true %%U\n' >"$HOME/.local/share/applications/$3"
+  ;;
+esac
+SH
+
+cat >"$mock_bin/flakeos-test-installer" <<'SH'
+#!/bin/bash
+installer=${0##*/}
+
+if [[ $installer == "flakeos-install-browser" && ${FLAKEOS_TEST_REAL_BROWSER_INSTALL:-false} == "true" ]]; then
+  exec "$ROOT/bin/flakeos-install-browser" "$@"
+fi
+if [[ $installer == "flakeos-install-terminal" && ${FLAKEOS_TEST_REAL_TERMINAL_INSTALL:-false} == "true" ]]; then
+  exec "$ROOT/bin/flakeos-install-terminal" "$@"
+fi
+if [[ $installer == flakeos-install-editor-* && ${FLAKEOS_TEST_REAL_EDITOR_INSTALL:-false} == "true" ]]; then
+  exec "$ROOT/bin/$installer" "$@"
+fi
+
+case $installer in
+flakeos-pkg-add|flakeos-pkg-aur-add)
+  package=$1
+  printf 'pkg:%s\n' "$package" >>"$FLAKEOS_TEST_INSTALL_LOG"
+  case $package in
+  chromium) command=chromium ;;
+  firefox) command=firefox ;;
+  zen-browser-bin) command=zen-browser ;;
+  cursor-bin) command=cursor ;;
+  sublime-text-4) command=subl ;;
+  vim) command=vim ;;
+  neovim) command=nvim ;;
+  plain) command=plain ;;
+  esac
+  ;;
+flakeos-install-browser)
+  selection=$1
+  printf 'browser:%s\n' "$selection" >>"$FLAKEOS_TEST_INSTALL_LOG"
+  case $selection in
+  chromium) command=chromium ;;
+  chrome) command=google-chrome-stable ;;
+  brave) command=brave ;;
+  brave-origin) command=brave-origin ;;
+  edge) command=microsoft-edge-stable ;;
+  firefox) command=firefox ;;
+  zen) command=zen-browser ;;
+  ladybird) command=ladybird ;;
+  esac
+  ;;
+flakeos-install-terminal)
+  command=$1
+  printf 'terminal:%s\n' "$command" >>"$FLAKEOS_TEST_INSTALL_LOG"
+  ;;
+flakeos-install-editor-*)
+  editor=${installer#flakeos-install-editor-}
+  printf 'editor:%s\n' "$editor" >>"$FLAKEOS_TEST_INSTALL_LOG"
+  case $editor in
+  vscode) command=code ;;
+  zed) command=zeditor ;;
+  helix) command=helix ;;
+  emacs) command=emacs ;;
+  esac
+  ;;
+esac
+
+[[ ${FLAKEOS_TEST_INSTALL_FAIL:-false} != "true" ]] || exit 1
+touch "$FLAKEOS_TEST_INSTALLED_DIR/$command"
+SH
+
+for installer in \
+  flakeos-pkg-add \
+  flakeos-pkg-aur-add \
+  flakeos-install-browser \
+  flakeos-install-terminal \
+  flakeos-install-editor-vscode \
+  flakeos-install-editor-zed \
+  flakeos-install-editor-helix \
+  flakeos-install-editor-emacs; do
+  ln -s flakeos-test-installer "$mock_bin/$installer"
+done
+# flakeos-install-video-decode and flakeos-install-camera add flags on
+# Snapdragon hardware, so the real ones would make the copied flags file
+# depend on the machine running the test.
+for setup_command in \
+  flakeos-install-chromium-copy-url \
+  flakeos-install-chromium-ytdlp \
+  flakeos-install-video-decode \
+  flakeos-install-camera \
+  flakeos-theme-set-browser; do
+  ln -s flakeos-test-setup-call "$mock_bin/$setup_command"
+done
+
+cat >"$mock_bin/flakeos-install-browser-extensions" <<'SH'
+#!/bin/bash
+if [[ ${1:-} == "--check" ]]; then
+  [[ ${FLAKEOS_TEST_BROWSER_EXTENSIONS_STALE:-false} != "true" ]]
+else
+  printf 'flakeos-install-browser-extensions:%s\n' "$*" >>"$FLAKEOS_TEST_SETUP_LOG"
+fi
+SH
+
+# The real browser installer below calls the platform's post-install hook; on a
+# Mac with the platform package installed that would run, so answer it here.
+printf '#!/bin/bash\nexit 0\n' >"$mock_bin/flakeos-lifecycle-dispatch"
+chmod +x "$mock_bin"/*
+
+export HOME="$test_home"
+# The user's and system's XDG dirs would win over HOME; keep every read and write in the test sandbox.
+export XDG_CONFIG_HOME="$test_home/.config" XDG_CONFIG_DIRS="$test_tmp/etc"
+export XDG_DATA_HOME="$test_home/.local/share" XDG_DATA_DIRS="$test_tmp/system"
+export PATH="$mock_bin:$ROOT/bin:$PATH"
+export FLAKEOS_PATH="$ROOT"
+export FLAKEOS_TEST_INSTALLED_DIR="$installed_dir"
+export FLAKEOS_TEST_INSTALL_LOG="$install_log"
+export FLAKEOS_TEST_TERMINAL_LOG="$terminal_log"
+export FLAKEOS_TEST_NOTIFICATION_LOG="$notification_log"
+export FLAKEOS_TEST_SETUP_LOG="$setup_log"
+export FLAKEOS_TEST_BROWSER_FILE="$browser_file"
+
+assert_missing_opens_installer() {
+  local type=$1
+  local selection=$2
+
+  : >"$terminal_log"
+  "flakeos-default-$type" "$selection"
+  mapfile -d '' -t terminal_args <"$terminal_log"
+  [[ ${terminal_args[*]} == "flakeos-default-$type --install $selection" ]] ||
+    fail "missing $selection opens its default installer in a terminal"
+}
+
+browser_cases=(
+  'chromium chromium browser:chromium'
+  'chrome google-chrome-stable browser:chrome'
+  'brave brave browser:brave'
+  'brave-origin brave-origin browser:brave-origin'
+  'edge microsoft-edge-stable browser:edge'
+  'firefox firefox browser:firefox'
+  'zen zen-browser browser:zen'
+  'ladybird ladybird browser:ladybird'
+)
+
+terminal_cases=(
+  'alacritty Alacritty.desktop'
+  'foot foot.desktop'
+  'ghostty com.mitchellh.ghostty.desktop'
+  'kitty kitty.desktop'
+)
+
+editor_cases=(
+  'plain plain pkg:plain'
+  'code code editor:vscode'
+  'cursor cursor pkg:cursor-bin'
+  'zed zeditor editor:zed'
+  'sublime_text subl pkg:sublime-text-4'
+  'helix helix editor:helix'
+  'vim vim pkg:vim'
+  'emacs emacs editor:emacs'
+  'nvim nvim pkg:neovim'
+)
+
+for entry in "${browser_cases[@]}"; do
+  read -r selection command installer <<<"$entry"
+  assert_missing_opens_installer browser "$selection"
+done
+for entry in "${terminal_cases[@]}"; do
+  read -r selection desktop_id <<<"$entry"
+  assert_missing_opens_installer terminal "$selection"
+done
+for entry in "${editor_cases[@]}"; do
+  read -r selection command installer <<<"$entry"
+  assert_missing_opens_installer editor "$selection"
+done
+pass "missing defaults open visible installers for every supported app"
+
+for entry in "${browser_cases[@]}"; do
+  read -r selection command installer <<<"$entry"
+  rm -f "$installed_dir/$command"
+  : >"$install_log"
+  flakeos-default-browser --install "$selection"
+  [[ $(<"$install_log") == "$installer" ]] || fail "$selection uses its browser installer"
+  [[ $(flakeos-default-browser) == "$selection" ]] || fail "$selection becomes the default browser after installation"
+done
+pass "browser defaults install every missing browser before selection"
+
+: >"$install_log"
+: >"$setup_log"
+rm -f "$installed_dir/chromium"
+FLAKEOS_TEST_REAL_BROWSER_INSTALL=true flakeos-default-browser --install chromium >/dev/null
+[[ $(<"$install_log") == "pkg:chromium" ]] || fail "Chromium browser installer installs the package"
+[[ $(flakeos-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its full installer succeeds"
+cmp -s "$ROOT/config/chromium-flags.conf" "$test_home/.config/chromium-flags.conf" ||
+  fail "Chromium browser installer copies the default flags"
+# Chrome's installer copies these same flags, and /etc/skel seeds new installs
+# with Chrome's own copy from config/, so the two must not drift apart.
+cmp -s "$ROOT/config/chromium-flags.conf" "$ROOT/config/chrome-flags.conf" ||
+  fail "new installs seed Chrome with the flags Chromium ships"
+grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium' "$setup_log" ||
+  fail "Chromium browser installer creates a root-owned Chromium policy parent"
+grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium/policies' "$setup_log" ||
+  fail "Chromium browser installer creates a root-owned Chromium policies parent"
+grep -Fxq 'sudo:install -d -m 0755 -o root -g root /etc/chromium/policies/managed' "$setup_log" ||
+  fail "Chromium browser installer creates a root-owned managed policy directory"
+grep -Fxq 'sudo:find /etc/chromium/policies/managed -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
+  fail "Chromium browser installer drops non-root files from its policy directory"
+if grep -E 'groupadd|usermod|flakeos-browser-policy' "$setup_log" >/dev/null; then
+  fail "Chromium browser installer does not create a browser-policy group" "$(cat "$setup_log")"
+fi
+grep -Fxq 'flakeos-install-chromium-copy-url:' "$setup_log" ||
+  fail "Chromium browser installer registers the Copy URL host"
+grep -Fxq 'flakeos-install-chromium-ytdlp:' "$setup_log" ||
+  fail "Chromium browser installer registers the yt-dlp host"
+grep -Fxq 'flakeos-theme-set-browser:' "$setup_log" ||
+  fail "Chromium browser installer applies the current theme"
+pass "Chromium browser installer restores the complete FlakeOS setup"
+
+: >"$install_log"
+: >"$setup_log"
+rm -f "$installed_dir/firefox"
+FLAKEOS_TEST_REAL_BROWSER_INSTALL=true flakeos-default-browser --install firefox >/dev/null
+[[ $(<"$install_log") == "pkg:firefox" ]] || fail "Firefox browser installer installs the package"
+[[ $(flakeos-default-browser) == "firefox" ]] || fail "Firefox becomes the default after its full installer succeeds"
+grep -Fxq 'sudo:install -d -m 0755 -o root -g root /usr/lib/firefox/distribution' "$setup_log" ||
+  fail "Firefox browser installer creates its distribution directory"
+grep -Fxq 'sudo:find /usr/lib/firefox/distribution -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
+  fail "Firefox browser installer drops non-root files from its distribution directory"
+grep -Fxq "sudo:install -m 644 -o root -g root -T $ROOT/default/firefox/policies.json /usr/lib/firefox/distribution/policies.json" "$setup_log" ||
+  fail "Firefox browser installer copies policies.json without following a destination symlink"
+[[ -e $installed_dir/firefox ]] || fail "Firefox browser installer marks firefox installed"
+pass "Firefox browser installer restores the complete FlakeOS setup"
+
+: >"$install_log"
+: >"$setup_log"
+rm -f "$installed_dir/zen-browser"
+FLAKEOS_TEST_REAL_BROWSER_INSTALL=true flakeos-default-browser --install zen >/dev/null
+[[ $(<"$install_log") == "pkg:zen-browser-bin" ]] || fail "Zen browser installer installs the package"
+[[ $(flakeos-default-browser) == "zen" ]] || fail "Zen becomes the default after its full installer succeeds"
+grep -Fxq 'sudo:install -d -m 0755 -o root -g root /opt/zen-browser/distribution' "$setup_log" ||
+  fail "Zen browser installer creates its distribution directory"
+grep -Fxq 'sudo:find /opt/zen-browser/distribution -mindepth 1 -maxdepth 1 ! -user root -exec rm -rf -- {} +' "$setup_log" ||
+  fail "Zen browser installer drops non-root files from its distribution directory"
+grep -Fxq "sudo:install -m 644 -o root -g root -T $ROOT/default/firefox/policies.json /opt/zen-browser/distribution/policies.json" "$setup_log" ||
+  fail "Zen browser installer copies policies.json without following a destination symlink"
+[[ -e $installed_dir/zen-browser ]] || fail "Zen browser installer marks zen-browser installed"
+pass "Zen browser installer restores the complete FlakeOS setup"
+
+flakeos-default-browser zen
+rm -f "$installed_dir/chromium"
+if FLAKEOS_TEST_REAL_BROWSER_INSTALL=true FLAKEOS_TEST_INSTALL_FAIL=true \
+  flakeos-default-browser --install chromium >"$test_tmp/browser-package-failure" 2>&1; then
+  fail "failed Chromium package installation returns an error"
+fi
+[[ $(flakeos-default-browser) == "zen" ]] || fail "failed Chromium package installation preserves the default browser"
+[[ ! -e $installed_dir/chromium ]] || fail "failed Chromium package installation does not mark it installed"
+pass "failed Chromium package installation preserves the current default"
+
+if FLAKEOS_TEST_REAL_BROWSER_INSTALL=true FLAKEOS_TEST_SETUP_FAIL=sudo \
+  flakeos-default-browser --install chromium >"$test_tmp/browser-install-failure" 2>&1; then
+  fail "failed Chromium setup returns an error"
+fi
+[[ $(flakeos-default-browser) == "zen" ]] || fail "failed Chromium setup preserves the default browser"
+grep -Fq 'Installing Chromium' "$test_tmp/browser-install-failure" ||
+  fail "failed Chromium setup keeps progress visible in the terminal"
+pass "failed Chromium setup preserves the current default"
+
+for entry in "${terminal_cases[@]}"; do
+  read -r selection desktop_id <<<"$entry"
+  rm -f "$installed_dir/$selection"
+  : >"$install_log"
+  flakeos-default-terminal --install "$selection"
+  [[ $(<"$install_log") == "terminal:$selection" ]] || fail "$selection uses the terminal installer"
+  [[ $(tail -n 1 "$test_home/.config/xdg-terminals.list") == "$desktop_id" ]] ||
+    fail "$selection becomes the default terminal after installation"
+done
+pass "terminal defaults install every missing terminal before selection"
+
+rm -f "$installed_dir/ghostty"
+if FLAKEOS_TEST_REAL_TERMINAL_INSTALL=true FLAKEOS_TEST_INSTALL_FAIL=true \
+  flakeos-default-terminal --install ghostty >"$test_tmp/terminal-install-failure" 2>&1; then
+  fail "failed terminal installation returns an error"
+fi
+[[ $(tail -n 1 "$test_home/.config/xdg-terminals.list") == "kitty.desktop" ]] ||
+  fail "failed terminal installation preserves the default terminal"
+pass "failed terminal installation preserves the current default"
+
+for entry in "${editor_cases[@]}"; do
+  read -r selection command installer <<<"$entry"
+  rm -f "$installed_dir/$command"
+  : >"$install_log"
+  flakeos-default-editor --install "$selection"
+  [[ $(<"$install_log") == "$installer" ]] || fail "$selection uses its editor installer"
+  [[ $(flakeos-default-editor) == "$command" ]] || fail "$selection becomes the default editor after installation"
+done
+pass "editor defaults install every missing editor before selection"
+
+previous_editor=$(flakeos-default-editor)
+rm -f "$installed_dir/helix"
+if FLAKEOS_TEST_REAL_EDITOR_INSTALL=true FLAKEOS_TEST_INSTALL_FAIL=true \
+  flakeos-default-editor --install helix >"$test_tmp/editor-install-failure" 2>&1; then
+  fail "failed editor installation returns an error"
+fi
+[[ $(flakeos-default-editor) == "$previous_editor" ]] || fail "failed editor installation preserves the default editor"
+pass "failed editor installation preserves the current default"
+
+: >"$install_log"
+: >"$terminal_log"
+flakeos-default-browser zen
+flakeos-default-terminal kitty
+flakeos-default-editor nvim
+[[ ! -s $install_log && ! -s $terminal_log ]] || fail "installed defaults skip installation"
+pass "installed defaults are selected immediately"
+
+# The bundled extensions reach each browser through copies taken at setup that
+# go stale when an extension or its id changes. Picking an installed Chrome
+# repairs its root-owned policy in a terminal where sudo can prompt; the other
+# browsers repair their own files on the spot; current ones are left alone.
+touch "$installed_dir/google-chrome-stable" "$installed_dir/chromium"
+: >"$terminal_log"
+: >"$setup_log"
+FLAKEOS_TEST_BROWSER_EXTENSIONS_STALE=true flakeos-default-browser chrome
+mapfile -d '' -t terminal_args <"$terminal_log"
+[[ ${terminal_args[*]} == "flakeos-default-browser --install chrome" ]] ||
+  fail "an installed Chrome with stale extensions opens its repair in a terminal"
+FLAKEOS_TEST_BROWSER_EXTENSIONS_STALE=true flakeos-default-browser --install chrome
+grep -Fxq 'flakeos-install-browser-extensions:chrome' "$setup_log" ||
+  fail "an installed Chrome with stale extensions reinstalls them"
+[[ $(flakeos-default-browser) == "chrome" ]] || fail "Chrome becomes the default after its extensions are repaired"
+: >"$terminal_log"
+: >"$setup_log"
+FLAKEOS_TEST_BROWSER_EXTENSIONS_STALE=true flakeos-default-browser chromium
+[[ ! -s $terminal_log ]] || fail "an installed Chromium with stale extensions repairs them without a terminal"
+grep -Fxq 'flakeos-install-browser-extensions:chromium' "$setup_log" ||
+  fail "an installed Chromium with stale extensions reinstalls them"
+[[ $(flakeos-default-browser) == "chromium" ]] || fail "Chromium becomes the default after its extensions are repaired"
+: >"$setup_log"
+flakeos-default-browser chrome
+[[ ! -s $terminal_log && ! -s $setup_log ]] || fail "an installed browser with current extensions is selected immediately"
+pass "picking a Chromium-based browser repairs its bundled extensions when they are stale"
+
+# Picking an editor points every text type at the editor handler in the
+# user's mimeapps.list, replacing what was there and keeping everything else.
+mimeapps="$test_home/.config/mimeapps.list"
+dotfiles_list="$test_tmp/dotfiles-mimeapps.list"
+printf '[Added Associations]\ntext/plain=nvim.desktop;\n\n[Default Applications]\nimage/png=omaview.desktop\ntext/plain=nvim.desktop\ntext/x-tex=code.desktop\n' >"$dotfiles_list"
+ln -sf "$dotfiles_list" "$mimeapps"
+flakeos-default-editor vim
+handler_types=$(sed -n 's/^MimeType=//p' "$ROOT/applications/flakeos-launch-editor.desktop" | tr ';' '\n' | sed '/^$/d')
+while read -r type; do
+  [[ $(grep -cxF "$type=flakeos-launch-editor.desktop" "$mimeapps") == 1 ]] || fail "picking an editor points $type at the editor handler once"
+done <<<"$handler_types"
+! grep -qxF "text/plain=nvim.desktop" "$mimeapps" || fail "picking an editor replaces the old text/plain default"
+! grep -qxF "text/x-tex=code.desktop" "$mimeapps" || fail "picking an editor replaces an app chosen for a text type"
+grep -qxF "image/png=omaview.desktop" "$mimeapps" || fail "picking an editor keeps other types' defaults"
+grep -qxF "text/plain=nvim.desktop;" "$mimeapps" || fail "picking an editor leaves added associations alone"
+[[ -L $mimeapps ]] || fail "picking an editor keeps a symlinked mimeapps.list a symlink"
+[[ -f $test_home/.local/share/applications/flakeos-launch-editor.desktop ]] || fail "picking an editor installs the editor handler"
+pass "picking an editor opens text files in it from every app"
+
+# The migration keeps a type the user pointed elsewhere themselves, and
+# replaces FlakeOS's own past defaults.
+rm -f "$mimeapps"
+printf '[Default Applications]\ntext/plain=nvim.desktop\ntext/xml=plain.desktop\ntext/x-tex=code.desktop\n' >"$mimeapps"
+flakeos-cmd-editor-mimetypes --unless-chosen
+grep -qxF "text/plain=flakeos-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Neovim, the old default"
+grep -qxF "text/xml=flakeos-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Plain, the newer default"
+grep -qxF "text/x-tex=code.desktop" "$mimeapps" || fail "the migration keeps a type the user chose"
+! grep -qxF "text/x-tex=flakeos-launch-editor.desktop" "$mimeapps" || fail "the migration doesn't add a second default for a chosen type"
+mkdir -p "$test_home/.local/share/applications"
+printf '[Default Applications]\ntext/x-java=code.desktop\ntext/x-tcl=nvim.desktop\n' >"$test_home/.local/share/applications/mimeapps.list"
+printf '[Default Applications]\n' >"$mimeapps"
+flakeos-cmd-editor-mimetypes --unless-chosen
+! grep -q "^text/x-java=" "$mimeapps" || fail "the migration keeps a choice saved in the older list"
+grep -qxF "text/x-tcl=flakeos-launch-editor.desktop" "$mimeapps" || fail "the migration replaces Neovim saved in the older list"
+rm -f "$test_home/.local/share/applications/mimeapps.list"
+pass "the migration keeps the user's own choices"
+
+# Values are ;-separated lists and keys may have spaces around "=", as GLib
+# writes and reads them; a choice in ~/.config outranks the older list's.
+printf '[Default Applications]\ntext/x-java=code.desktop\n' >"$test_home/.local/share/applications/mimeapps.list"
+printf '[Default Applications]\ntext/plain=nvim.desktop;\ntext/xml = code.desktop;\ntext/x-java=flakeos-launch-editor.desktop\n' >"$mimeapps"
+flakeos-cmd-editor-mimetypes --unless-chosen
+grep -qxF "text/plain=flakeos-launch-editor.desktop" "$mimeapps" || fail "the migration reads a ;-ended old default as FlakeOS's"
+! grep -qxF "text/plain=nvim.desktop;" "$mimeapps" || fail "the migration replaces a ;-ended old default"
+grep -qxF "text/xml = code.desktop;" "$mimeapps" || fail "the migration keeps a spaced choice"
+! grep -qxF "text/xml=flakeos-launch-editor.desktop" "$mimeapps" || fail "the migration adds nothing above a spaced choice"
+grep -qxF "text/x-java=flakeos-launch-editor.desktop" "$mimeapps" || fail "a choice in ~/.config outranks the older list's"
+flakeos-default-editor vim
+grep -qxF "text/xml=flakeos-launch-editor.desktop" "$mimeapps" || fail "picking an editor replaces a spaced line"
+[[ $(grep -c "^text/xml *=" "$mimeapps") == 1 ]] || fail "picking an editor leaves one text/xml line"
+rm -f "$test_home/.local/share/applications/mimeapps.list"
+pass "the migration reads mimeapps.list the way GLib does"
+
+# A CRLF list with a spaced header: one defaults section, and the user's
+# choice in it kept.
+printf ' [Default Applications] \r\ntext/plain=code.desktop;\r\ntext/xml=nvim.desktop\r\n' >"$mimeapps"
+flakeos-cmd-editor-mimetypes --unless-chosen
+[[ $(grep -c "Default Applications" "$mimeapps") == 1 ]] || fail "a CRLF list keeps one defaults section"
+grep -q "^text/plain=code.desktop;" "$mimeapps" || fail "a CRLF list keeps the user's choice"
+! grep -qx "text/plain=flakeos-launch-editor.desktop" "$mimeapps" || fail "a CRLF list gets no handler line over a choice"
+grep -qx "text/xml=flakeos-launch-editor.desktop" "$mimeapps" || fail "a CRLF list's old default moves to the handler"
+! grep -q "^text/xml=nvim.desktop" "$mimeapps" || fail "a CRLF list's old default line is replaced"
+pass "the migration reads CRLF lists and spaced headers"
+
+# A type set twice is whatever its last line says, as GLib reads it.
+printf '[Default Applications]\ntext/plain=code.desktop\ntext/plain=nvim.desktop\ntext/css=nvim.desktop\ntext/css=code.desktop\n' >"$mimeapps"
+flakeos-cmd-editor-mimetypes --unless-chosen
+grep -qxF "text/plain=flakeos-launch-editor.desktop" "$mimeapps" || fail "a type whose last line is the old default moves to the handler"
+! grep -q "^text/plain=code.desktop" "$mimeapps" || fail "an earlier line of a type doesn't count as a choice"
+grep -qxF "text/css=code.desktop" "$mimeapps" || fail "a type whose last line is a choice keeps it"
+! grep -qxF "text/css=flakeos-launch-editor.desktop" "$mimeapps" || fail "a chosen type gets no handler line"
+pass "the migration reads a repeated type by its last line"
+
+# A type and its alias are one type: a choice under either name holds both.
+printf '[Default Applications]\napplication/xml=code.desktop\napplication/yaml=nvim.desktop\n' >"$mimeapps"
+flakeos-cmd-editor-mimetypes --unless-chosen
+grep -qxF "application/xml=code.desktop" "$mimeapps" || fail "a choice for a type is kept"
+! grep -qxF "text/xml=flakeos-launch-editor.desktop" "$mimeapps" || fail "its alias gets no handler line over the choice"
+grep -qxF "application/x-yaml=flakeos-launch-editor.desktop" "$mimeapps" || fail "an old default under an alias moves to the handler"
+! grep -q "^application/yaml=nvim.desktop" "$mimeapps" || fail "the old default's alias line is replaced"
+pass "the migration treats a type and its aliases as one"
+
+# Among a type's names, the one listed first decides, as GLib reads it.
+printf '[Default Applications]\napplication/xml=code.desktop\ntext/xml=plain.desktop\n' >"$mimeapps"
+flakeos-cmd-editor-mimetypes --unless-chosen
+grep -qxF "application/xml=code.desktop" "$mimeapps" || fail "the first-listed name's choice is kept"
+! grep -qxF "text/xml=flakeos-launch-editor.desktop" "$mimeapps" || fail "no handler line over the first-listed choice"
+pass "the migration reads a type's names in the order GLib does"
+
+# The desktop's own list is read first: picking an editor clears its text
+# types and keeps the rest, while the migration leaves it alone.
+desktop_list="$test_home/.config/hyprland-mimeapps.list"
+printf '[Default Applications]\nx-scheme-handler/https=flakeos-browser.desktop\ntext/plain=code.desktop\n' >"$desktop_list"
+flakeos-cmd-editor-mimetypes --unless-chosen
+grep -qxF "text/plain=code.desktop" "$desktop_list" || fail "the migration leaves the desktop's own list alone"
+flakeos-default-editor vim
+! grep -q "^text/plain" "$desktop_list" || fail "picking an editor clears a text type from the desktop's own list"
+grep -qxF "x-scheme-handler/https=flakeos-browser.desktop" "$desktop_list" || fail "picking an editor keeps the desktop list's other lines"
+rm -f "$desktop_list"
+ln -s "$mimeapps" "$desktop_list"
+flakeos-default-editor vim
+grep -qxF "text/plain=flakeos-launch-editor.desktop" "$mimeapps" || fail "a desktop list linked to mimeapps.list keeps the handler"
+rm -f "$desktop_list"
+printf '[Default Applications]\ntext/x-sh=code.desktop\n' >"$desktop_list"
+flakeos-default-editor vim
+! grep -q "^text/x-sh" "$desktop_list" || fail "picking an editor clears an alias from the desktop's own list"
+rm -f "$desktop_list"
+pass "picking an editor wins over the desktop's own list"
+
+# New installs ship the same types pointed at the handler.
+shipped=$(sed -n 's/=flakeos-launch-editor\.desktop$//p' "$ROOT/default/applications/mimeapps.list" | sort)
+[[ $shipped == $(sort <<<"$handler_types") ]] || fail "the shipped mimeapps.list points the handler's types at it"
+pass "new installs open text files in the default editor"
+
+previous_editor=$(flakeos-default-editor)
+rm -f "$installed_dir/vim"
+if FLAKEOS_TEST_INSTALL_FAIL=true flakeos-default-editor --install vim >"$test_tmp/install-failure" 2>&1; then
+  fail "failed default installation returns an error"
+fi
+[[ $(flakeos-default-editor) == "$previous_editor" ]] || fail "failed installation preserves the default"
+pass "failed installation preserves the current default"
+
+# Fast-path default terminal query answers directly from xdg-terminals.list
+# without invoking xdg-terminal-exec, and falls back when a desktop-specific
+# list is present.
+cat >"$mock_bin/xdg-terminal-exec" <<SH
+#!/bin/bash
+printf 'called\n' >>"$test_tmp/xdg-term-calls"
+printf 'Alacritty.desktop\n'
+SH
+printf '#!/bin/bash\nexit 0\n' >"$mock_bin/kitty"
+chmod +x "$mock_bin/xdg-terminal-exec" "$mock_bin/kitty"
+printf '# comment\nkitty.desktop\n' >"$test_home/.config/xdg-terminals.list"
+: >"$test_tmp/xdg-term-calls"
+[[ $(XDG_CURRENT_DESKTOP=Hyprland flakeos-default-terminal) == "kitty" ]] ||
+  fail "default terminal fast path reads kitty from xdg-terminals.list"
+[[ ! -s $test_tmp/xdg-term-calls ]] ||
+  fail "default terminal fast path avoids spawning xdg-terminal-exec"
+printf 'custom.desktop\n' >"$test_home/.config/hyprland-xdg-terminals.list"
+[[ $(XDG_CURRENT_DESKTOP=Hyprland flakeos-default-terminal) == "alacritty" ]] ||
+  fail "default terminal falls back to xdg-terminal-exec for desktop-specific lists"
+[[ -s $test_tmp/xdg-term-calls ]] ||
+  fail "default terminal invokes xdg-terminal-exec when a desktop-specific list exists"
+rm -f "$test_home/.config/hyprland-xdg-terminals.list"
+pass "default terminal fast path answers standard configs and falls back cleanly"
+
+# Snapdragon video-decode setup configures ANGLE GLES-EGL plus AcceleratedVideoDecoder
+# and PreferV4L2VideoAcceleration, preserves user --use-angle choices, is idempotent,
+# and is a no-op on non-Qualcomm hosts.
+vdec_bin="$test_tmp/vdec-bin"
+vdec_home="$test_tmp/vdec-home"
+mkdir -p "$vdec_bin" "$vdec_home/.config"
+cat >"$vdec_bin/flakeos-hw-aarch64-qualcomm" <<'SH'
+#!/bin/bash
+[[ ${MOCK_QUALCOMM:-0} == 1 ]]
+SH
+chmod +x "$vdec_bin/flakeos-hw-aarch64-qualcomm"
+
+vdec_chromium_conf="$vdec_home/.config/chromium-flags.conf"
+vdec_chrome_conf="$vdec_home/.config/chrome-flags.conf"
+printf '# comment\n--enable-features=TouchpadOverscrollHistoryNavigation\n' >"$vdec_chromium_conf"
+printf -- '--use-angle=vulkan\n' >"$vdec_chrome_conf"
+
+HOME="$vdec_home" PATH="$vdec_bin:$ROOT/bin:$PATH" MOCK_QUALCOMM=0 "$ROOT/bin/flakeos-install-video-decode"
+! grep -Fq 'PreferV4L2VideoAcceleration' "$vdec_chromium_conf" ||
+  fail "non-Qualcomm host must not add V4L2 feature flags"
+! grep -Fq -- '--use-angle=gles-egl' "$vdec_chromium_conf" ||
+  fail "non-Qualcomm host must not add ANGLE flag"
+
+HOME="$vdec_home" PATH="$vdec_bin:$ROOT/bin:$PATH" MOCK_QUALCOMM=1 "$ROOT/bin/flakeos-install-video-decode"
+grep -Fqx -- '--use-angle=gles-egl' "$vdec_chromium_conf" ||
+  fail "Qualcomm host adds --use-angle=gles-egl when unset" "$(cat "$vdec_chromium_conf")"
+grep -Fqx -- '--enable-features=TouchpadOverscrollHistoryNavigation,AcceleratedVideoDecoder,PreferV4L2VideoAcceleration' "$vdec_chromium_conf" ||
+  fail "Qualcomm host appends AcceleratedVideoDecoder and PreferV4L2VideoAcceleration" "$(cat "$vdec_chromium_conf")"
+grep -Fqx -- '--use-angle=vulkan' "$vdec_chrome_conf" ||
+  fail "existing --use-angle choice is preserved" "$(cat "$vdec_chrome_conf")"
+! grep -Fq -- '--use-angle=gles-egl' "$vdec_chrome_conf" ||
+  fail "existing --use-angle choice must not get a second --use-angle flag" "$(cat "$vdec_chrome_conf")"
+grep -Fqx -- '--enable-features=AcceleratedVideoDecoder,PreferV4L2VideoAcceleration' "$vdec_chrome_conf" ||
+  fail "chrome-flags.conf gets both video-decode features" "$(cat "$vdec_chrome_conf")"
+
+vdec_before=$(cat "$vdec_chromium_conf")
+HOME="$vdec_home" PATH="$vdec_bin:$ROOT/bin:$PATH" MOCK_QUALCOMM=1 "$ROOT/bin/flakeos-install-video-decode"
+[[ $(cat "$vdec_chromium_conf") == "$vdec_before" ]] ||
+  fail "flakeos-install-video-decode must be idempotent" "$(cat "$vdec_chromium_conf")"
+pass "Snapdragon video-decode setup configures V4L2 features idempotently"

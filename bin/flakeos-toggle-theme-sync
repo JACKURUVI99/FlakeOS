@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# flakeos:summary=Toggle mirroring theme changes to and from your herdr machines
+
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: flakeos-toggle-theme-sync"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: flakeos-toggle-theme-sync" >&2
+  exit 1
+fi
+
+flakeos-toggle herdr-theme-sync
+
+if flakeos-toggle-enabled herdr-theme-sync; then
+  flakeos-notification-send -g 󰸌 "$(flakeos-i18n themeSync.enabled)"
+else
+  flakeos-notification-send -g 󰸌 "$(flakeos-i18n themeSync.disabled)"
+fi

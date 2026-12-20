@@ -1,0 +1,85 @@
+#!/bin/bash
+
+# flakeos:summary=Remove a supported browser and clean up FlakeOS browser defaults
+# flakeos:args=<chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>
+# flakeos:examples=flakeos remove browser firefox | flakeos remove browser brave
+# flakeos:requires-sudo=true
+
+set_fallback_default_browser() {
+  local current_browser
+  current_browser=$(flakeos-cmd-default-browser)
+
+  if [[ $current_browser != $1 ]]; then
+    return
+  fi
+
+  # Hand links to whichever of the two Chromium-family defaults stays behind.
+  if [[ $1 != "google-chrome.desktop" ]] && flakeos-cmd-present google-chrome-stable; then
+    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser google-chrome.desktop || true
+  elif [[ $1 != "chromium.desktop" ]] && flakeos-cmd-present chromium; then
+    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser chromium.desktop || true
+  fi
+}
+
+case $1 in
+chrome)
+  echo "Removing Chrome..."
+  set_fallback_default_browser google-chrome.desktop
+  flakeos-pkg-drop google-chrome
+  rm -f ~/.config/chrome-flags.conf
+  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/flakeos.json /etc/opt/chrome/policies/recommended/flakeos.json /etc/opt/chrome/policies/managed/flakeos-extensions.json
+  ;;
+chromium)
+  echo "Removing Chromium..."
+  set_fallback_default_browser chromium.desktop
+  flakeos-pkg-drop chromium
+  rm -f ~/.config/chromium-flags.conf
+  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/flakeos.json /etc/chromium/policies/recommended/flakeos.json
+  ;;
+edge)
+  echo "Removing Edge..."
+  set_fallback_default_browser microsoft-edge.desktop
+  flakeos-pkg-drop microsoft-edge-stable-bin
+  rm -f ~/.config/microsoft-edge-stable-flags.conf
+  sudo rm -f /etc/opt/edge/policies/managed/color.json /etc/opt/edge/policies/managed/flakeos.json /etc/opt/edge/policies/recommended/flakeos.json
+  ;;
+brave)
+  echo "Removing Brave..."
+  set_fallback_default_browser brave-browser.desktop
+  flakeos-pkg-drop brave-bin
+  rm -f ~/.config/brave-flags.conf
+
+  if flakeos-pkg-missing brave-origin-bin; then
+    sudo rm -rf /etc/brave
+  fi
+  ;;
+brave-origin)
+  echo "Removing Brave Origin..."
+  set_fallback_default_browser brave-origin.desktop
+  flakeos-pkg-drop brave-origin-bin
+  rm -f ~/.config/brave-origin-flags.conf
+
+  if flakeos-pkg-missing brave-bin; then
+    sudo rm -rf /etc/brave
+  fi
+  ;;
+firefox)
+  echo "Removing Firefox..."
+  set_fallback_default_browser firefox.desktop
+  flakeos-pkg-drop firefox
+  ;;
+zen)
+  echo "Removing Zen..."
+  set_fallback_default_browser zen.desktop
+  flakeos-pkg-drop zen-browser-bin
+  ;;
+ladybird)
+  echo "Removing Ladybird..."
+  set_fallback_default_browser org.ladybird.Ladybird.desktop
+  flakeos-pkg-drop ladybird-bin
+  ;;
+*)
+  echo "Usage: flakeos-remove-browser <chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>"
+  exit 1
+  ;;
+esac

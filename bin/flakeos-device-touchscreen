@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# flakeos:summary=Enable, disable, or toggle the touch functionality of the screen
+# flakeos:args=[on|off|toggle]
+
+exec flakeos-toggle-input-device touchscreen "${1:-toggle}"

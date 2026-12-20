@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# flakeos:summary=Open Voxtype configuration
+
+set -e
+
+flakeos-launch-floating-terminal-with-presentation "voxtype configure"
+flakeos-restart-shell

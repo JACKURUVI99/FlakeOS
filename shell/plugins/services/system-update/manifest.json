@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "flakeos.system-update",
+  "name": "FlakeOS update",
+  "version": "1.0.0",
+  "author": "FlakeOS",
+  "description": "Indicates available FlakeOS updates",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "FlakeOS update",
+    "description": "Indicates available FlakeOS updates",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

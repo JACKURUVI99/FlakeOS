@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# flakeos:summary=Install and configure Hex dictation
+# flakeos:requires-sudo=true
+
+set -e
+
+echo "Installing Hex dictation..."
+flakeos-pkg-add hex-bin
+# Download the speech model here, with progress, instead of silently on first launch.
+hex model install
+systemctl --user enable hex.service
+# Launching through the CLI saves this session's display environment for the unit before starting it.
+hex start
+flakeos-dictation-use hex
+flakeos-restart-hyprctl
+flakeos-notification-send -g  "$(flakeos-i18n dictation.hexReady)" "$(flakeos-i18n dictation.hint)" -t 10000

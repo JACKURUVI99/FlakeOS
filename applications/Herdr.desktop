@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Name=Herdr
+Comment=Open or reattach to your persistent terminal workspace
+Exec=flakeos-launch-terminal-herdr
+Icon=herdr
+X-FlakeOS-Titlebar-Icon=herdr-app
+Terminal=false
+Type=Application
+StartupWMClass=org.flakeos.herdr
+Categories=System;

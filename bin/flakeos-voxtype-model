@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# flakeos:summary=Open Voxtype AI model setup
+
+set -e
+
+flakeos-launch-floating-terminal-with-presentation "voxtype setup model"
+flakeos-restart-shell

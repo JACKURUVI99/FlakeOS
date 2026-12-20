@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# flakeos:summary=Launch the FlakeOS screensaver on every display.
+# flakeos:args=[force] [options]
+
+exec /usr/lib/flakeos-screensaver/flakeos-screensaver "$@"

@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# flakeos:summary=Print the directory holding a theme, preferring a user-installed copy
+# flakeos:args=<theme-name>
+# flakeos:examples=flakeos theme dir tokyo-night
+
+theme="${1:-}"
+
+if [[ -z $theme ]]; then
+  echo "Usage: flakeos-theme-dir <theme-name>" >&2
+  exit 1
+fi
+
+if [[ $theme == .* || $theme == */* ]]; then
+  echo "Invalid theme name: $1" >&2
+  exit 1
+fi
+
+# A folder of exactly the given name wins, so a hand-made "My Theme" or "Gruvbox" is reachable;
+# otherwise the name flakeos-theme-list shows (Tokyo Night) is turned back into its folder (tokyo-night).
+if [[ ! -d $HOME/.config/flakeos/themes/$theme && ! -d $FLAKEOS_PATH/themes/$theme ]]; then
+  theme=$(tr '[:upper:]' '[:lower:]' <<< "$theme" | tr ' ' '-')
+fi
+
+if [[ -d $HOME/.config/flakeos/themes/$theme ]]; then
+  echo "$HOME/.config/flakeos/themes/$theme"
+elif [[ -d $FLAKEOS_PATH/themes/$theme ]]; then
+  echo "$FLAKEOS_PATH/themes/$theme"
+else
+  echo "Theme '$theme' does not exist" >&2
+  exit 1
+fi

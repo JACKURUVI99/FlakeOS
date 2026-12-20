@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "flakeos.dev-gallery",
+  "name": "Dev gallery",
+  "version": "1.0.0",
+  "author": "FlakeOS",
+  "description": "Visual reference for flakeos-shell common UI components. Summon with: flakeos-shell shell summon flakeos.dev-gallery '{}' (or run: flakeos dev ui-preview).",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "GalleryPanel.qml"
+  }
+}

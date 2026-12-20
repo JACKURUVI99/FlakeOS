@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# flakeos:summary=Returns true if hyprsunset is running.
+# flakeos:hidden=true
+
+pgrep -u "$USER" -x hyprsunset >/dev/null

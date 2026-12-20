@@ -1,0 +1,12 @@
+#!/bin/bash
+
+set -e
+
+# FlakeOS ships no default agent, so invite once rather than picking one: the
+# agents panel opens on its setup, a subscription, a key, or a local model. An
+# agent already chosen means the invitation has nothing to offer.
+if [[ -z $(flakeos-default-agent) ]] && flakeos-done ensure agent-setup-invitation; then
+  flakeos-notification-send -u critical -g 󰚩 "$(flakeos-i18n firstRun.agentTitle)" \
+    "$(flakeos-i18n firstRun.agentBody)" \
+    --exec flakeos-shell flakeos.agents open
+fi

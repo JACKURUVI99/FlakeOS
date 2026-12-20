@@ -1,0 +1,457 @@
+{
+  "en": {
+    "name": "English",
+    "englishName": "English",
+    "formatLocale": "en-US",
+    "locale": "en_US.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://flakeos.org/"
+  },
+  "da": {
+    "name": "Dansk",
+    "englishName": "Danish",
+    "formatLocale": "da-DK",
+    "locale": "da_DK.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.dk/"
+  },
+  "ar": {
+    "name": "العربية",
+    "englishName": "Arabic",
+    "formatLocale": "ar-AE",
+    "locale": "ar_AE.UTF-8",
+    "direction": "rtl",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://flakeos.ae/"
+  },
+  "fi": {
+    "name": "Suomi",
+    "englishName": "Finnish",
+    "formatLocale": "fi-FI",
+    "locale": "fi_FI.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.fi/"
+  },
+  "fr": {
+    "name": "Français",
+    "englishName": "French",
+    "formatLocale": "fr-FR",
+    "locale": "fr_FR.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.fr/"
+  },
+  "el": {
+    "name": "Ελληνικά",
+    "englishName": "Greek",
+    "formatLocale": "el-GR",
+    "locale": "el_GR.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.gr/"
+  },
+  "hu": {
+    "name": "Magyar",
+    "englishName": "Hungarian",
+    "formatLocale": "hu-HU",
+    "locale": "hu_HU.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.hu/"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "englishName": "Hindi",
+    "formatLocale": "hi-IN",
+    "locale": "hi_IN.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://flakeos.in/"
+  },
+  "is": {
+    "name": "Íslenska",
+    "englishName": "Icelandic",
+    "formatLocale": "is-IS",
+    "locale": "is_IS.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.is/"
+  },
+  "ja": {
+    "name": "日本語",
+    "englishName": "Japanese",
+    "formatLocale": "ja-JP",
+    "locale": "ja_JP.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://flakeos.jp/"
+  },
+  "ko": {
+    "name": "한국어",
+    "englishName": "Korean",
+    "formatLocale": "ko-KR",
+    "locale": "ko_KR.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://flakeos.kr/"
+  },
+  "es-MX": {
+    "name": "Español (México)",
+    "englishName": "Spanish (Mexico)",
+    "formatLocale": "es-MX",
+    "locale": "es_MX.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://flakeos.mx/"
+  },
+  "fil": {
+    "name": "Filipino",
+    "englishName": "Filipino",
+    "formatLocale": "fil-PH",
+    "locale": "fil_PH.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://flakeos.ph/"
+  },
+  "pt": {
+    "name": "Português (Portugal)",
+    "englishName": "Portuguese (Portugal)",
+    "formatLocale": "pt-PT",
+    "locale": "pt_PT.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.pt/"
+  },
+  "sv": {
+    "name": "Svenska",
+    "englishName": "Swedish",
+    "formatLocale": "sv-SE",
+    "locale": "sv_SE.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.se/"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "englishName": "Turkish",
+    "formatLocale": "tr-TR",
+    "locale": "tr_TR.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.tr/"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "englishName": "Vietnamese",
+    "formatLocale": "vi-VN",
+    "locale": "vi_VN.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://vi.flakeos.org/"
+  },
+  "ur": {
+    "name": "اردو",
+    "englishName": "Urdu",
+    "formatLocale": "ur-PK",
+    "locale": "ur_PK.UTF-8",
+    "direction": "rtl",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://ur.flakeos.org/"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "englishName": "Bengali",
+    "formatLocale": "bn-BD",
+    "locale": "bn_BD.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "০",
+    "site": "https://bn.flakeos.org/"
+  },
+  "ca": {
+    "name": "Català",
+    "englishName": "Catalan",
+    "formatLocale": "ca-AD",
+    "locale": "ca_AD.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://ca.flakeos.org/"
+  },
+  "si": {
+    "name": "සිංහල",
+    "englishName": "Sinhala",
+    "formatLocale": "si-LK",
+    "locale": "si_LK.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://si.flakeos.org/"
+  },
+  "ta": {
+    "name": "தமிழ்",
+    "englishName": "Tamil",
+    "formatLocale": "ta-LK",
+    "locale": "ta_LK.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://ta.flakeos.org/"
+  },
+  "th": {
+    "name": "ไทย",
+    "englishName": "Thai",
+    "formatLocale": "th-TH",
+    "locale": "th_TH.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://th.flakeos.org/"
+  },
+  "uz": {
+    "name": "Oʻzbekcha",
+    "englishName": "Uzbek",
+    "formatLocale": "uz-UZ",
+    "locale": "uz_UZ.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://uz.flakeos.org/"
+  },
+  "it": {
+    "name": "Italiano",
+    "englishName": "Italian",
+    "formatLocale": "it-IT",
+    "locale": "it_IT.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://it.flakeos.org/"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "englishName": "Chinese (Simplified)",
+    "formatLocale": "zh-CN",
+    "locale": "zh_CN.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://zh.flakeos.org/",
+    "font": "Maple Mono NF CN"
+  },
+  "pl": {
+    "name": "Polski",
+    "englishName": "Polish",
+    "formatLocale": "pl-PL",
+    "locale": "pl_PL.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://pl.flakeos.org/"
+  },
+  "lt": {
+    "name": "Lietuvių",
+    "englishName": "Lithuanian",
+    "formatLocale": "lt-LT",
+    "locale": "lt_LT.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://lt.flakeos.org/"
+  },
+  "ga": {
+    "name": "Gaeilge",
+    "englishName": "Irish",
+    "formatLocale": "ga-IE",
+    "locale": "ga_IE.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://ga.flakeos.org/"
+  },
+  "nl": {
+    "name": "Nederlands",
+    "englishName": "Dutch",
+    "formatLocale": "nl-NL",
+    "locale": "nl_NL.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://nl.flakeos.org/"
+  },
+  "no": {
+    "name": "Norsk",
+    "englishName": "Norwegian",
+    "formatLocale": "nb-NO",
+    "locale": "nb_NO.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://flakeos.no/"
+  },
+  "ru": {
+    "name": "Русский",
+    "englishName": "Russian",
+    "formatLocale": "ru-RU",
+    "locale": "ru_RU.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://ru.flakeos.org/"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "englishName": "Indonesian",
+    "formatLocale": "id-ID",
+    "locale": "id_ID.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://id.flakeos.org/"
+  },
+  "de": {
+    "name": "Deutsch",
+    "englishName": "German",
+    "formatLocale": "de-DE",
+    "locale": "de_DE.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://de.flakeos.org/"
+  },
+  "sw": {
+    "name": "Kiswahili",
+    "englishName": "Swahili",
+    "formatLocale": "sw-TZ",
+    "locale": "sw_TZ.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://sw.flakeos.org/"
+  },
+  "fa": {
+    "name": "فارسی",
+    "englishName": "Persian",
+    "formatLocale": "fa-IR",
+    "locale": "fa_IR.UTF-8",
+    "direction": "rtl",
+    "decimal": "٫",
+    "zeroDigit": "۰",
+    "site": "https://fa.flakeos.org/"
+  },
+  "ms": {
+    "name": "Bahasa Melayu",
+    "englishName": "Malay",
+    "formatLocale": "ms-MY",
+    "locale": "ms_MY.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://ms.flakeos.org/"
+  },
+  "uk": {
+    "name": "Українська",
+    "englishName": "Ukrainian",
+    "formatLocale": "uk-UA",
+    "locale": "uk_UA.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://uk.flakeos.org/"
+  },
+  "ro": {
+    "name": "Română",
+    "englishName": "Romanian",
+    "formatLocale": "ro-RO",
+    "locale": "ro_RO.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://ro.flakeos.org/"
+  },
+  "cs": {
+    "name": "Čeština",
+    "englishName": "Czech",
+    "formatLocale": "cs-CZ",
+    "locale": "cs_CZ.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://cs.flakeos.org/"
+  },
+  "sr": {
+    "name": "Српски",
+    "englishName": "Serbian",
+    "formatLocale": "sr-RS",
+    "locale": "sr_RS.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://sr.flakeos.org/"
+  },
+  "he": {
+    "name": "עברית",
+    "englishName": "Hebrew",
+    "formatLocale": "he-IL",
+    "locale": "he_IL.UTF-8",
+    "direction": "rtl",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://he.flakeos.org/"
+  },
+  "bg": {
+    "name": "Български",
+    "englishName": "Bulgarian",
+    "formatLocale": "bg-BG",
+    "locale": "bg_BG.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://bg.flakeos.org/"
+  },
+  "sk": {
+    "name": "Slovenčina",
+    "englishName": "Slovak",
+    "formatLocale": "sk-SK",
+    "locale": "sk_SK.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://sk.flakeos.org/"
+  },
+  "hr": {
+    "name": "Hrvatski",
+    "englishName": "Croatian",
+    "formatLocale": "hr-HR",
+    "locale": "hr_HR.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://hr.flakeos.org/"
+  },
+  "sl": {
+    "name": "Slovenščina",
+    "englishName": "Slovenian",
+    "formatLocale": "sl-SI",
+    "locale": "sl_SI.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://sl.flakeos.org/"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "englishName": "Chinese (Traditional)",
+    "formatLocale": "zh-TW",
+    "locale": "zh_TW.UTF-8",
+    "decimal": ".",
+    "zeroDigit": "0",
+    "site": "https://zh-tw.flakeos.org/"
+  },
+  "et": {
+    "name": "Eesti",
+    "englishName": "Estonian",
+    "formatLocale": "et-EE",
+    "locale": "et_EE.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://et.flakeos.org/"
+  },
+  "lv": {
+    "name": "Latviešu",
+    "englishName": "Latvian",
+    "formatLocale": "lv-LV",
+    "locale": "lv_LV.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://lv.flakeos.org/"
+  },
+  "pt-BR": {
+    "name": "Português (Brasil)",
+    "englishName": "Portuguese (Brazil)",
+    "formatLocale": "pt-BR",
+    "locale": "pt_BR.UTF-8",
+    "decimal": ",",
+    "zeroDigit": "0",
+    "site": "https://pt-br.flakeos.org/"
+  }
+}

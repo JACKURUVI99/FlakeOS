@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Qwen Code
+Comment=Start Qwen Code in a terminal
+Exec=flakeos-agent --agent qwen --app-id=org.flakeos.qwen
+Icon=flakeos-agent-qwen
+X-FlakeOS-Titlebar-Icon=flakeos-agent-qwen-logo
+StartupWMClass=org.flakeos.qwen
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

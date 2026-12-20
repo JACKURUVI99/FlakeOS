@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# flakeos:summary=Show the current battery status notification
+
+flakeos-notification-send -g 󰁹 -u low "$(flakeos-battery-status)"

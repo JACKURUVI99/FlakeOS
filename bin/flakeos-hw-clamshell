@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=Returns true when clamshell mode is active
+# flakeos:hidden=true
+
+# Clamshell = lid closed while driving one or more external monitors.
+flakeos-hw-laptop-closed && flakeos-hw-external-monitors

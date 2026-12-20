@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# flakeos:summary=Toggle notification do-not-disturb mode
+
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: flakeos-toggle-notification-silencing"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: flakeos-toggle-notification-silencing" >&2
+  exit 1
+fi
+
+state=$(flakeos-shell notifications toggleDnd 2>/dev/null || echo "")
+flakeos-shell -q flakeos.indicators refresh

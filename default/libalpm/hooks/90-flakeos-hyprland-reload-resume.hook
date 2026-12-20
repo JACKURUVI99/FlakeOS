@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = flakeos-settings
+Target = flakeos-settings-dev
+
+[Action]
+Description = Reloading Hyprland after FlakeOS settings update...
+When = PostTransaction
+Depends = flakeos
+Exec = /usr/bin/flakeos-hyprland-reload-guard resume

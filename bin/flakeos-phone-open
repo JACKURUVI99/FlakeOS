@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=Open an app on the phone by name or package, or a link, and list what it shows
+# flakeos:args=<app|package|link> [--no-changes] [--device serial] [--json]
+# flakeos:examples=flakeos phone open Uber | flakeos phone open https://maps.google.com | flakeos phone open tel:5551234
+
+PYTHONPATH="$FLAKEOS_PATH/default/phone${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m flakeos_phone open "$@"

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "flakeos.menu",
+  "name": "FlakeOS menu",
+  "version": "1.0.0",
+  "author": "FlakeOS",
+  "description": "Quickshell-powered FlakeOS command menu",
+  "kinds": [
+    "menu",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "menu": "Menu.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "FlakeOS menu",
+    "description": "Launches the FlakeOS menu",
+    "category": "Compositor",
+    "allowMultiple": false
+  }
+}

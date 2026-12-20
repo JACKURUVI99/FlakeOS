@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Codex
+Comment=Start Codex in a terminal
+Exec=flakeos-agent --agent codex --app-id=org.flakeos.codex
+Icon=flakeos-agent-codex
+X-FlakeOS-Titlebar-Icon=flakeos-agent-codex-logo
+StartupWMClass=org.flakeos.codex
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

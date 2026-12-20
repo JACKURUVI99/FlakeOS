@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# flakeos:summary=Launch the default coding agent with a prompt
+# flakeos:args=[--inline] <prompt...>
+# flakeos:examples=flakeos agent prompt "Review this project"
+
+# Prompts live here rather than on `flakeos agent`, where a bare prompt would
+# shadow the subcommands under that group.
+
+set -euo pipefail
+
+inline=()
+if [[ ${1:-} == "--inline" ]]; then
+  inline=(--inline)
+  shift
+fi
+
+if [[ -z $* ]]; then
+  echo "Usage: flakeos agent prompt [--inline] <prompt...>" >&2
+  exit 1
+fi
+
+exec flakeos-agent "${inline[@]}" --prompt "$*"

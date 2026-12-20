@@ -1,0 +1,6 @@
+// FlakeOS's own XKB option. libxkbcommon reads /etc/xkb before the system
+// rules, which supply everything else.
+! include %S/evdev
+
+! option = symbols
+  flakeos:shift_caps_compose = +flakeos(shift_caps_compose)

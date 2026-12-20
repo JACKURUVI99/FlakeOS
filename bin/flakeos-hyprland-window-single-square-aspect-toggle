@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# flakeos:summary=Toggle single-window square aspect ratio.
+
+case $(flakeos-hyprland-toggle single-window-aspect-ratio) in
+  on) flakeos-notification-send -g  "$(flakeos-i18n window.squareOn)" ;;
+  off) flakeos-notification-send -g  "$(flakeos-i18n window.squareOff)" ;;
+esac

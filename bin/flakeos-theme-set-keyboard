@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# flakeos:summary=Apply the current theme keyboard color to supported keyboards
+# flakeos:hidden=true
+
+flakeos-theme-set-keyboard-asus-rog
+flakeos-theme-set-keyboard-f16
+flakeos-theme-set-keyboard-razer

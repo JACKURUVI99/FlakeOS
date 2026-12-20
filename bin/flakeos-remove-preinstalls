@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# flakeos:summary=Remove preinstalled FlakeOS applications (web apps, TUIs, and selected packages).
+
+if gum confirm --affirmative "$(flakeos-i18n common.yes)" --negative "$(flakeos-i18n common.no)" "$(flakeos-i18n preinstalls.confirmRemove)"; then
+  echo -e "Removing preinstalled FlakeOS applications...\n"
+
+  flakeos-webapp-remove-all
+  flakeos-tui-remove-all
+
+  mkdir -p ~/.local/state/flakeos
+  touch ~/.local/state/flakeos/preinstalls-removed
+  flakeos-restart-hyprctl
+
+  flakeos-pkg-drop \
+    aether \
+    cliamp \
+    libreoffice-fresh \
+    obsidian \
+    omacut \
+    monologue \
+    omacalc \
+    omawrite \
+    hype \
+    signed \
+    fantasi \
+    flowtunes
+fi

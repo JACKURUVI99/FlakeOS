@@ -1,0 +1,7 @@
+: "${FLAKEOS_PATH:=/usr/share/flakeos}"
+source "$FLAKEOS_PATH/default/bash/envs"
+source "$FLAKEOS_PATH/default/bash/shell"
+source "$FLAKEOS_PATH/default/bash/aliases"
+source "$FLAKEOS_PATH/default/bash/functions"
+source "$FLAKEOS_PATH/default/bash/init"
+[[ $- == *i* ]] && bind -f "$FLAKEOS_PATH/default/bash/inputrc"

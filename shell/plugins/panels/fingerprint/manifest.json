@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "flakeos.fingerprint",
+  "name": "Fingerprint",
+  "version": "1.0.0",
+  "author": "FlakeOS",
+  "description": "Full-screen fingerprint setup. Summon with: flakeos-shell shell summon flakeos.fingerprint",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

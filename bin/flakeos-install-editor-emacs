@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# flakeos:summary=Install Emacs with FlakeOS theme and font integration via the flakeos-emacs AUR package
+
+set -e
+
+echo "Installing Emacs..."
+flakeos-pkg-aur-add flakeos-emacs
+flakeos-install-emacs
+
+# emacsclient opens a frame on the running daemon, not a second Emacs
+setsid flakeos-launch-app -- gtk-launch emacsclient >/dev/null 2>&1 &

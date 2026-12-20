@@ -1,0 +1,48 @@
+#!/bin/bash
+
+# flakeos:summary=Install lib32 graphics drivers (Vulkan + NVIDIA) for any detected GPUs.
+# flakeos:group=install
+# flakeos:name=gaming gpu-lib32
+# flakeos:requires-sudo=true
+
+set -e
+
+# lib32 drivers come from Arch's multilib repository, which only exists on
+# x86_64. aarch64 runs Valve's native arm64 Steam client and needs none.
+flakeos-hw-x86 || exit 0
+
+echo "Installing lib32 graphics drivers..."
+
+PACKAGES=()
+
+declare -A VULKAN_DRIVERS=(
+  [Intel]=lib32-vulkan-intel
+  [AMD]=lib32-vulkan-radeon
+)
+for vendor in "${!VULKAN_DRIVERS[@]}"; do
+  if lspci | grep -iE "(VGA|Display).*$vendor" >/dev/null; then
+    PACKAGES+=("${VULKAN_DRIVERS[$vendor]}")
+  fi
+done
+
+# Fall back to the installed NVIDIA driver package when supergfxd's Integrated
+# mode has detached the dGPU from PCI. Check nvidia-580xx-utils before
+# nvidia-utils because nvidia-580xx-utils provides nvidia-utils in pacman.
+if flakeos-hw-nvidia-gsp; then
+  PACKAGES+=(lib32-nvidia-utils nvidia-prime)
+elif flakeos-hw-nvidia-without-gsp; then
+  PACKAGES+=(lib32-nvidia-580xx-utils nvidia-prime)
+elif flakeos-pkg-present nvidia-580xx-utils; then
+  PACKAGES+=(lib32-nvidia-580xx-utils nvidia-prime)
+elif flakeos-pkg-present nvidia-utils; then
+  PACKAGES+=(lib32-nvidia-utils nvidia-prime)
+fi
+
+if (( ${#PACKAGES[@]} > 0 )); then
+  flakeos-pkg-add "${PACKAGES[@]}"
+fi
+
+if grep -Eq '"mode"[[:space:]]*:[[:space:]]*"Integrated"' "${FLAKEOS_SUPERGFXD_CONF:-/etc/supergfxd.conf}" 2>/dev/null && flakeos-hw-hybrid-gpu; then
+  echo ""
+  echo "$(flakeos-i18n gpu.integratedActive). $(flakeos-i18n gpu.switchToDgpuHint)"
+fi

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=Terminal
+Comment=Open the default terminal
+Exec=flakeos-launch-terminal
+Icon=flakeos-terminal
+Terminal=false
+Type=Application
+Categories=System;
+X-FlakeOS-Dock-Click=new

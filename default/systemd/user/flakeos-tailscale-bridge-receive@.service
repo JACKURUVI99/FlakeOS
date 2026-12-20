@@ -1,0 +1,17 @@
+[Unit]
+Description=Save Taildrop files sent to the %I Tailscale bridge to the downloads directory
+# Announcing a file needs FLAKEOS_PATH for its strings, as for
+# flakeos-tailscale-receive.service. Stops and starts with its bridge.
+After=flakeos-hyprland.service flakeos-tailscale-bridge@%i.service
+BindsTo=flakeos-tailscale-bridge@%i.service
+PartOf=graphical-session.target
+ConditionEnvironment=FLAKEOS_PATH
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/flakeos-tailscale-receive --bridge %i
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

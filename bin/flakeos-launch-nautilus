@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# flakeos:summary=Launch Files (the old name, kept for personal bindings)
+# flakeos:hidden=true
+
+exec flakeos-launch-files "$@"

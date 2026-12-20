@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=DeepSeek Harness
+Comment=Start DeepSeek Harness in a terminal
+Exec=flakeos-agent --agent dsh --app-id=org.flakeos.dsh
+Icon=flakeos-agent-dsh
+X-FlakeOS-Titlebar-Icon=flakeos-agent-dsh-logo
+StartupWMClass=org.flakeos.dsh
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

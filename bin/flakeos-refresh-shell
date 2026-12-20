@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# flakeos:summary=Reset shell.json to FlakeOS defaults
+# flakeos:examples=flakeos refresh shell
+
+set -euo pipefail
+
+flakeos-refresh-config flakeos/shell.json
+flakeos-bar defaults
+
+flakeos-restart-shell

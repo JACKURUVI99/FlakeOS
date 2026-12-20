@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# flakeos:summary=Launch a floating terminal with the FlakeOS presentation wrapper
+# flakeos:args=<command>
+
+cmd="$*"
+# Cancellation (130) closes the window without a Done/Failed prompt.
+presentation_script="flakeos-show-logo; $cmd; code=\$?; if (( code != 130 )); then flakeos-show-done \$code; fi"
+
+exec setsid flakeos-launch-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.flakeos.terminal --title=FlakeOS -e bash -c "$presentation_script"

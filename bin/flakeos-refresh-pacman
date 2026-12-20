@@ -1,0 +1,79 @@
+#!/bin/bash
+
+# flakeos:summary=Overwrite the package configuration for /etc/pacman with the FlakeOS default of using its dedicated mirrors and repositories, then update all packages.
+# flakeos:requires-sudo=true
+
+set -e
+
+if (( $# > 1 )); then
+  echo "Usage: flakeos refresh pacman [stable|rc|edge]" >&2
+  exit 2
+fi
+
+channel="${1:-}"
+if [[ -n $channel && $channel != "stable" && $channel != "rc" && $channel != "edge" ]]; then
+  echo "Invalid channel: $channel" >&2
+  exit 2
+fi
+
+source "$FLAKEOS_PATH/install/helpers/pacman.sh"
+if ! platform=$(flakeos-hw-platform); then
+  echo "Cannot tell this machine's platform. No repository configuration changed." >&2
+  exit 1
+fi
+templates=$(flakeos_pacman_templates "$platform") || exit 1
+if [[ -z $channel ]]; then
+  channel=$(flakeos-channel-current) || exit 1
+  case "$channel" in
+    stable | rc | edge) ;;
+    # A linked checkout uses the edge packages, just like channel-set dev.
+    dev) channel=edge ;;
+    unknown) channel=$(flakeos_pacman_default_channel "$platform") || exit 1 ;;
+    *)
+      echo "Cannot tell this machine's channel. No repository configuration changed." >&2
+      exit 1
+      ;;
+  esac
+fi
+if [[ ! -f $templates/pacman-$channel.conf || ! -f $templates/mirrorlist-$channel ]]; then
+  echo "FlakeOS has no $channel channel for $platform. No repository configuration changed." >&2
+  exit 1
+fi
+
+# Render the channel templates plus this machine's regional additions as the
+# caller, so root only copies finished files. The scratch directory goes on
+# every exit, including a failed render, a refused sudo prompt, or a signal.
+rendered=$(mktemp -d)
+trap 'rm -rf "$rendered"' EXIT
+"$FLAKEOS_PATH/bin/flakeos-apply-pacman" --render "$channel" "$rendered"
+
+echo "Setting channel to $channel..."
+sudo cp -f /etc/pacman.conf /etc/pacman.conf.bak
+sudo cp -f /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
+sudo cp -f "$rendered/pacman.conf" /etc/pacman.conf
+sudo cp -f "$rendered/mirrorlist" /etc/pacman.d/mirrorlist
+rm -rf "$rendered"
+
+# Allow user customization of /etc/pacman.conf before the upgrade runs, so
+# custom repositories and IgnorePkg entries shape the downgrade-capable
+# transaction below.
+flakeos-hook pre-refresh-pacman
+
+# Stable and rc publish flakeos and flakeos-settings; the -dev pair is edge's.
+# A stable or rc repository can still list an old -dev build (stable's listed
+# 4.0.0.r1832 from August to October 2026), and -uu would move an edge machine
+# onto it here, before flakeos-channel-set swaps the pair, and leave the
+# machine on that old build. The -dev pair is left to the swap.
+ignore=()
+if [[ $channel == "stable" || $channel == "rc" ]]; then
+  ignore=(--ignore flakeos-dev,flakeos-settings-dev)
+fi
+
+# Arch split .NET 10 out of dotnet-runtime when 11 took the name, and pacman won't pull it in for Pinta by itself.
+also=()
+if pacman -Q pinta &>/dev/null; then
+  also=(--needed dotnet-runtime-10.0)
+fi
+
+# Reset all package DBs and then update
+flakeos-update-pacman -Syyuu --noconfirm "${ignore[@]}" "${also[@]}"

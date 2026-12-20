@@ -1,0 +1,98 @@
+#!/bin/bash
+
+# flakeos:summary=Apply FlakeOS hardware-specific packages and system configuration
+# flakeos:group=apply
+# flakeos:requires-sudo=true
+# flakeos:examples=flakeos apply hardware --install-user dhh
+# flakeos:hidden=true
+
+set -euo pipefail
+
+usage() {
+  cat <<USAGE
+Usage: flakeos apply hardware --install-user USER
+       flakeos apply hardware --defer-provisioning
+
+Runs idempotent hardware detection/setup for the installed machine. This is
+called by flakeos-apply-system during ISO finalization and can be rerun later
+for diagnostics or after hardware/package updates.
+
+--defer-provisioning runs without an install user (deferred-provisioning installs create the user at
+first boot); group grants are recorded in /var/lib/flakeos/provisioning/groups.
+
+In an image build (/var/lib/flakeos/image/target exists) nothing runs here: every step is queued
+for flakeos-provision-hardware on the machine's first boot.
+USAGE
+}
+
+install_user="${FLAKEOS_INSTALL_USER:-}"
+defer_provisioning=0
+while (($#)); do
+  case "$1" in
+    --install-user)
+      install_user="${2:-}"
+      shift 2
+      ;;
+    --defer-provisioning)
+      defer_provisioning=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+if (( EUID != 0 )); then
+  echo "Error: flakeos-apply-hardware must run as root" >&2
+  exit 1
+fi
+
+if (( defer_provisioning )); then
+  install_user=""
+else
+  if [[ -z $install_user || $install_user == "root" ]]; then
+    echo "Error: --install-user must name the target non-root user" >&2
+    exit 1
+  fi
+
+  if ! getent passwd "$install_user" >/dev/null; then
+    echo "Error: user '$install_user' does not exist" >&2
+    exit 1
+  fi
+fi
+
+export FLAKEOS_INSTALL_USER="$install_user"
+# Only flakeos-provision-hardware runs steps as an image's first boot.
+unset FLAKEOS_IMAGE_DEFERRED_HARDWARE
+export FLAKEOS_PATH="${FLAKEOS_PATH:-/usr/share/flakeos}"
+export FLAKEOS_INSTALL="${FLAKEOS_INSTALL:-$FLAKEOS_PATH/install}"
+export FLAKEOS_INSTALL_LOG_FILE="${FLAKEOS_INSTALL_LOG_FILE:-/var/log/flakeos-install.log}"
+export PATH="$FLAKEOS_PATH/bin:$PATH"
+
+source "$FLAKEOS_INSTALL/helpers/logging.sh"
+source "$FLAKEOS_INSTALL/helpers/image-target.sh"
+
+flakeos_image_init
+flakeos_image_lock
+if flakeos_image_manifest_present; then
+  flakeos_image_read_manifest
+  flakeos_image_defer_hardware
+else
+  FLAKEOS_PKG_QUEUE_FILE=$(mktemp)
+  FLAKEOS_SERVICE_QUEUE_FILE=$(mktemp)
+  export FLAKEOS_PKG_QUEUE_FILE FLAKEOS_SERVICE_QUEUE_FILE
+  trap 'rm -f "$FLAKEOS_PKG_QUEUE_FILE" "$FLAKEOS_SERVICE_QUEUE_FILE"' EXIT
+
+  source "$FLAKEOS_INSTALL/hardware/all.sh"
+
+  if [[ -s $FLAKEOS_PKG_QUEUE_FILE || -s $FLAKEOS_SERVICE_QUEUE_FILE ]]; then
+    run_logged "$FLAKEOS_INSTALL/helpers/flush-packages.sh"
+  fi
+fi

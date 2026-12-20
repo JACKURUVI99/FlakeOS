@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Antigravity
+Comment=Start Antigravity in a terminal
+Exec=flakeos-agent --agent agy --app-id=org.flakeos.agy
+Icon=flakeos-agent-agy
+X-FlakeOS-Titlebar-Icon=flakeos-agent-agy-logo
+StartupWMClass=org.flakeos.agy
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

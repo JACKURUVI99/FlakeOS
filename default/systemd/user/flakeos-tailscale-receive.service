@@ -1,0 +1,18 @@
+[Unit]
+Description=Save incoming Taildrop files to the downloads directory
+# Announcing a file needs FLAKEOS_PATH for its strings. Without this ordering the
+# receiver starts before the session environment is imported and keeps posting
+# empty notifications for the rest of the login.
+After=flakeos-hyprland.service
+PartOf=graphical-session.target
+ConditionPathExists=/usr/bin/tailscale
+ConditionEnvironment=FLAKEOS_PATH
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/flakeos-tailscale-receive
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

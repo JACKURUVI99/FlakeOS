@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# flakeos:summary=Detect ASUS Zenbook UX5406AA series laptops on Intel Panther Lake.
+
+flakeos-hw-match "ux5406aa" && flakeos-hw-intel-ptl

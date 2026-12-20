@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=Print the text on the phone's screen
+# flakeos:args=[--limit n] [--device serial] [--json]
+# flakeos:examples=flakeos phone read
+
+PYTHONPATH="$FLAKEOS_PATH/default/phone${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m flakeos_phone read "$@"

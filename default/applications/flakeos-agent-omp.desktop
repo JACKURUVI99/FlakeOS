@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Oh My Pi
+Comment=Start Oh My Pi in a terminal
+Exec=flakeos-agent --agent omp --app-id=org.flakeos.omp
+Icon=flakeos-agent-omp
+X-FlakeOS-Titlebar-Icon=flakeos-agent-omp-logo
+StartupWMClass=org.flakeos.omp
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

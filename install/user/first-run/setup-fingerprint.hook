@@ -1,0 +1,12 @@
+#!/bin/bash
+
+set -e
+
+# Only invite when there's a reader to use and it isn't set up yet (the lock
+# PAM file is the last thing the setup writes on success).
+if flakeos-hw-fingerprint && [[ ! -f /etc/pam.d/flakeos-lock-fingerprint ]] &&
+  flakeos-done ensure fingerprint-setup-invitation; then
+  flakeos-notification-send -u critical -g 󰈷 "$(flakeos-i18n firstRun.fingerprintTitle)" \
+    "$(flakeos-i18n firstRun.fingerprintBody)" \
+    --exec flakeos-security-fingerprint
+fi

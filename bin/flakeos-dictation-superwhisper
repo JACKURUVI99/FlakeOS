@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# flakeos:summary=Record dictation using Superwhisper
+# flakeos:args=<start|stop|toggle>
+
+case "${1:-}" in
+  start) superwhisper start ;;
+  stop)
+    if flakeos-cmd-missing superwhisper || ! systemctl --user is-active --quiet superwhisper.service; then
+      exit 0
+    else
+      superwhisper stop
+    fi
+    ;;
+  toggle) superwhisper record ;;
+  *) echo "Usage: flakeos dictation superwhisper <start|stop|toggle>" >&2; exit 1 ;;
+esac

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Kilo
+Comment=Start Kilo in a terminal
+Exec=flakeos-agent --agent kilo --app-id=org.flakeos.kilo
+Icon=flakeos-agent-kilo
+X-FlakeOS-Titlebar-Icon=flakeos-agent-kilo-logo
+StartupWMClass=org.flakeos.kilo
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

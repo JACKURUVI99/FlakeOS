@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# flakeos:summary=Overwrite the user tmux config with the FlakeOS default and reload tmux.
+
+flakeos-refresh-config tmux/tmux.conf
+flakeos-restart-tmux

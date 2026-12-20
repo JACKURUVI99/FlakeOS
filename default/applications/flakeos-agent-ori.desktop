@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Ori
+Comment=Start Ori in a terminal
+Exec=flakeos-agent --agent ori --app-id=org.flakeos.ori
+Icon=flakeos-agent-ori
+X-FlakeOS-Titlebar-Icon=flakeos-agent-ori-logo
+StartupWMClass=org.flakeos.ori
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

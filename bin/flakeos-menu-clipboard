@@ -1,0 +1,6 @@
+#!/bin/bash
+# flakeos:summary=Launch the clipboard manager
+# flakeos:group=menu
+# flakeos:examples=flakeos menu clipboard
+
+flakeos-shell shell toggle flakeos.clipboard

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "flakeos.recoverykey",
+  "name": "Disk Recovery Key",
+  "version": "1.0.0",
+  "author": "FlakeOS",
+  "description": "Full-screen disk recovery key overlay. Summon with: flakeos-shell shell summon flakeos.recoverykey",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

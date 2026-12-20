@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=Restart an application by killing and relaunching it
+# flakeos:args=<application-name> [application-args...]
+
+pkill -x -- "$1"
+setsid flakeos-launch-app -- "$@" >/dev/null 2>&1 &

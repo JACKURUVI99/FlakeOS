@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# flakeos:summary=Install Zed Editor and configure it with the current FlakeOS theme
+
+set -e
+
+echo "Installing Zed Editor..."
+flakeos-pkg-add zed omazed
+
+# Apply FlakeOS theme to Zed
+omazed setup
+
+setsid flakeos-launch-app -- gtk-launch dev.zed.Zed >/dev/null 2>&1 &

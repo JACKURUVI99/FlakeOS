@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# flakeos:summary=Print the active FlakeOS dev-link git branch
+# flakeos:hidden=true
+
+flakeos_path=${FLAKEOS_PATH:-/usr/share/flakeos}
+flakeos_path=${flakeos_path%/}
+
+[[ $flakeos_path != "/usr/share/flakeos" ]] || exit 1
+
+branch=$(git -C "$flakeos_path" branch --show-current 2>/dev/null || true)
+if [[ -z $branch ]]; then
+  hash=$(git -C "$flakeos_path" rev-parse --short HEAD 2>/dev/null || true)
+  [[ -n $hash ]] || exit 1
+  branch="detached@$hash"
+fi
+
+echo "$branch"

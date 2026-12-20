@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# flakeos:summary=Toggle the current weather panel
+
+flakeos-shell shell toggle flakeos.weather

@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# flakeos:summary=Wake displays and restore brightness after idle
+# flakeos:group=system
+# flakeos:name=wake
+# flakeos:examples=flakeos system wake
+
+flakeos-brightness-display on
+flakeos-brightness-keyboard restore
+flakeos-hyprland-monitor-clamshell >/dev/null 2>&1 || true

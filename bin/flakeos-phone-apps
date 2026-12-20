@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=List the apps on the phone by name and package
+# flakeos:args=[--find text] [--device serial] [--json]
+# flakeos:examples=flakeos phone apps | flakeos phone apps --find maps
+
+PYTHONPATH="$FLAKEOS_PATH/default/phone${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m flakeos_phone apps "$@"

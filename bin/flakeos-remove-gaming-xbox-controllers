@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# flakeos:summary=Remove the xpadneo Xbox controller driver and its module config.
+# flakeos:group=remove
+# flakeos:name=gaming xbox-controllers
+# flakeos:requires-sudo=true
+
+set -e
+
+echo "Removing Xbox controller Bluetooth support..."
+# Only the Xbox installer's own blacklist: hid-tmff2 suggests the same file for Thrustmaster wheels.
+installer_ran=false
+[[ -e /etc/modules-load.d/xpadneo.conf ]] || flakeos-pkg-present xpadneo-dkms && installer_ran=true
+
+flakeos-pkg-drop xpadneo linux-flakeos-xpadneo linux-flakeos-eevdf-xpadneo linux-flakeos-muqss-xpadneo xpadneo-dkms
+
+legacy_blacklist=/etc/modprobe.d/blacklist-xpad.conf
+if $installer_ran && [[ -f $legacy_blacklist ]]; then
+  contents=$(sudo cat -- "$legacy_blacklist")
+  if [[ $contents == "blacklist xpad" ]]; then
+    sudo rm -f -- "$legacy_blacklist"
+  fi
+fi
+
+sudo rm -f -- /etc/modules-load.d/xpadneo.conf
+
+echo ""
+echo "Xbox controller Bluetooth support removed. Reboot to fully unload xpadneo."

@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish FlakeOS boot images and snapshot boot entries
+RequiresMountsFor=/var/lib/flakeos/boot /boot /efi
+ConditionPathExists=/var/lib/flakeos/boot/state
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flakeos-boot-sync sync

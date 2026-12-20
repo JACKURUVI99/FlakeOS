@@ -1,0 +1,36 @@
+#!/bin/bash
+
+# flakeos:summary=Open the FlakeOS background switcher
+# flakeos:group=theme
+# flakeos:name=bg-switcher
+# flakeos:aliases=flakeos background
+
+print_rows=false
+if [[ ${1:-} == "--print-rows" ]]; then
+  print_rows=true
+  shift
+fi
+
+theme_name=$(cat "$HOME/.local/state/flakeos/current/theme.name" 2>/dev/null)
+current_background=$(readlink -f "$HOME/.local/state/flakeos/current/background" 2>/dev/null)
+
+if [[ $print_rows == "true" ]]; then
+  exec flakeos-menu-images \
+    --lazy-thumbnails \
+    --print-rows \
+    --selected "$current_background" \
+    "$HOME/.local/state/flakeos/current/theme/backgrounds" \
+    "$HOME/.config/flakeos/backgrounds/$theme_name"
+else
+  flakeos-menu-images \
+    --selected "$current_background" \
+    "$HOME/.local/state/flakeos/current/theme/backgrounds" \
+    "$HOME/.config/flakeos/backgrounds/$theme_name"
+  status=$?
+
+  if (( status == 3 )); then
+    flakeos-notification-send "$(flakeos-i18n theme.noBackground)" -t 2000
+  fi
+
+  exit "$status"
+fi

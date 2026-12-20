@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# flakeos:summary=Select and set the system timezone
+# flakeos:group=menu
+# flakeos:name=timezone
+
+set -e
+
+timezone=$(timedatectl list-timezones | flakeos-menu-select "$(flakeos-i18n timezone.setTitle)" -- --width 520 --maxheight 520) || exit 1
+sudo /usr/bin/flakeos-apply-timezone "$timezone"
+flakeos-shell -q flakeos.clock refresh
+flakeos-notification-send "$(flakeos-i18n timezone.changed "$timezone")"

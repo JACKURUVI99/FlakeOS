@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=Open the FlakeOS manual in the current language
+
+# Each language's manual lives on that language's own site (locales.json).
+site=$(jq -r --arg code "$(flakeos-language)" '.[$code].site // empty' "$FLAKEOS_PATH/default/i18n/locales.json")
+exec flakeos-launch-webapp "${site:-https://flakeos.org/}manual/"

@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# flakeos:summary=Review and optionally remove orphaned system packages after updates
+# flakeos:args=[-y]
+# flakeos:examples=flakeos update orphan-pkgs | flakeos update orphan-pkgs -y
+# flakeos:requires-sudo=true
+
+set -e
+
+mapfile -t orphans < <(pacman -Qtdq 2>/dev/null || true)
+(( ${#orphans[@]} )) || exit 0
+
+echo -e "\e[32m\n$(flakeos-i18n update.orphans)\e[0m"
+printf '  %s\n' "${orphans[@]}"
+echo
+
+if [[ ${1:-} != "-y" && ( ! -t 0 || ! -t 1 ) ]]; then
+  echo "$(flakeos-i18n --count "${#orphans[@]}" update.orphansFound "${#orphans[@]}" flakeos-update-orphan-pkgs)"
+  echo
+  exit 0
+fi
+
+if [[ ${1:-} != "-y" ]] && ! gum confirm --default=false --affirmative "$(flakeos-i18n common.yes)" --negative "$(flakeos-i18n common.no)" "$(flakeos-i18n --count "${#orphans[@]}" update.removeOrphans "${#orphans[@]}")"; then
+  echo "$(flakeos-i18n update.keepingOrphans)"
+  echo
+  exit 0
+fi
+
+echo -e "\e[32m\n$(flakeos-i18n update.removingOrphans)\e[0m"
+flakeos-pkg-drop "${orphans[@]}"
+echo

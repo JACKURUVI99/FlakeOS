@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# flakeos:summary=Print the installed FlakeOS version
+
+flakeos_path=${FLAKEOS_PATH:-/usr/share/flakeos}
+flakeos_path=${flakeos_path%/}
+
+if [[ $flakeos_path != "/usr/share/flakeos" ]]; then
+  hash=$(git -C "$flakeos_path" rev-parse --short HEAD 2>/dev/null || true)
+
+  if [[ -n $hash ]]; then
+    echo "dev ($hash)"
+  else
+    echo "dev"
+  fi
+
+  exit 0
+fi
+
+# The edge channel installs flakeos-dev instead of flakeos, so check both.
+for package in flakeos-dev flakeos; do
+  version=$(pacman -Q "$package" 2>/dev/null | awk '{ print $2 }')
+  [[ -n $version ]] && break
+done
+
+[[ -n $version ]] || exit 1
+
+echo "$version"

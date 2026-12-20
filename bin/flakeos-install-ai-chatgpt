@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# flakeos:summary=Install the ChatGPT desktop app
+# flakeos:requires-sudo=true
+
+set -e
+
+echo "Installing ChatGPT..."
+flakeos-pkg-add-curated openai-codex-desktop
+
+echo "Opening ChatGPT..."
+setsid flakeos-launch-app -- /usr/bin/chatgpt >/dev/null 2>&1 &
+
+echo ""
+echo "ChatGPT has been installed."

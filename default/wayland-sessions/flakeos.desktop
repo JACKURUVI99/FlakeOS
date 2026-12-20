@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=FlakeOS (Hyprland)
+Comment=FlakeOS Hyprland session
+Exec=flakeos-system-session start
+TryExec=flakeos-system-session
+Type=Application

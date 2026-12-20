@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Claude Code
+Comment=Start Claude Code in a terminal
+Exec=flakeos-agent --agent claude --app-id=org.flakeos.claude
+Icon=flakeos-agent-claude
+X-FlakeOS-Titlebar-Icon=flakeos-agent-claude-logo
+StartupWMClass=org.flakeos.claude
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

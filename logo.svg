@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <g fill="none" stroke="#000" stroke-width="2" stroke-linecap="round">
+    <!-- Center hexagon -->
+    <polygon points="50,35 60,42.5 60,57.5 50,65 40,57.5 40,42.5" fill="#000"/>
+
+    <!-- Six main arms -->
+    <!-- Top -->
+    <line x1="50" y1="35" x2="50" y2="10"/>
+    <polygon points="50,5 53,12 47,12" fill="#000"/>
+
+    <!-- Top-right -->
+    <line x1="60" y1="42.5" x2="80" y2="25"/>
+    <polygon points="85,20 78,23 81,30" fill="#000"/>
+
+    <!-- Bottom-right -->
+    <line x1="60" y1="57.5" x2="80" y2="75"/>
+    <polygon points="85,80 78,77 81,70" fill="#000"/>
+
+    <!-- Bottom -->
+    <line x1="50" y1="65" x2="50" y2="90"/>
+    <polygon points="50,95 53,88 47,88" fill="#000"/>
+
+    <!-- Bottom-left -->
+    <line x1="40" y1="57.5" x2="20" y2="75"/>
+    <polygon points="15,80 22,77 19,70" fill="#000"/>
+
+    <!-- Top-left -->
+    <line x1="40" y1="42.5" x2="20" y2="25"/>
+    <polygon points="15,20 22,23 19,30" fill="#000"/>
+
+    <!-- Branch lines on arms -->
+    <!-- Top arm branches -->
+    <line x1="50" y1="22" x2="44" y2="16"/>
+    <line x1="50" y1="22" x2="56" y2="16"/>
+
+    <!-- Top-right branches -->
+    <line x1="70" y1="33.75" x2="72" y2="26"/>
+    <line x1="70" y1="33.75" x2="77" y2="36"/>
+
+    <!-- Bottom-right branches -->
+    <line x1="70" y1="66.25" x2="77" y2="64"/>
+    <line x1="70" y1="66.25" x2="72" y2="74"/>
+
+    <!-- Bottom branches -->
+    <line x1="50" y1="78" x2="44" y2="84"/>
+    <line x1="50" y1="78" x2="56" y2="84"/>
+
+    <!-- Bottom-left branches -->
+    <line x1="30" y1="66.25" x2="23" y2="64"/>
+    <line x1="30" y1="66.25" x2="28" y2="74"/>
+
+    <!-- Top-left branches -->
+    <line x1="30" y1="33.75" x2="28" y2="26"/>
+    <line x1="30" y1="33.75" x2="23" y2="36"/>
+  </g>
+</svg>

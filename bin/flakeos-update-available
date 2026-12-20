@@ -1,0 +1,68 @@
+#!/bin/bash
+
+# flakeos:summary=Check whether FlakeOS updates are available.
+
+set -euo pipefail
+
+updates=()
+check_failed=0
+
+if [[ $FLAKEOS_PATH != "/usr/share/flakeos" ]]; then
+  upstream=$(git -C "$FLAKEOS_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+  if [[ -n $upstream ]]; then
+    if ! GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$FLAKEOS_PATH" fetch --quiet 2>/dev/null; then
+      check_failed=1
+    fi
+
+    behind=$(git -C "$FLAKEOS_PATH" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
+    if (( behind > 0 )); then
+      commit_label=commits
+      (( behind == 1 )) && commit_label=commit
+      updates+=("flakeos-dev-checkout $behind new $commit_label on $upstream")
+    fi
+  fi
+fi
+
+package=""
+if pacman -Qq flakeos-dev >/dev/null 2>&1; then
+  package=flakeos-dev
+elif pacman -Qq flakeos >/dev/null 2>&1; then
+  package=flakeos
+fi
+
+# Until the first flakeos update, any package counts: a machine installed from
+# older media needs one even when FlakeOS's own package is current.
+first_update_done=1
+if [[ ! -f /var/lib/flakeos/first-update ]] && ! flakeos-done check first-update; then
+  first_update_done=0
+fi
+
+if (( ! first_update_done )) || [[ -n $package ]]; then
+  check_status=0
+  check_output=$(checkupdates --nocolor 2>/dev/null) || check_status=$?
+
+  if (( check_status == 0 )); then
+    if (( ! first_update_done )); then
+      if [[ -n $check_output ]]; then
+        mapfile -t pending <<<"$check_output"
+        updates+=("${pending[@]}")
+      fi
+    else
+      update=$(awk -v package="$package" '$1 == package { print; exit }' <<<"$check_output")
+      [[ -z $update ]] || updates+=("$update")
+    fi
+  elif (( check_status != 2 )); then
+    check_failed=1
+  fi
+fi
+
+if (( ${#updates[@]} > 0 )); then
+  printf '%s\n' "${updates[@]}"
+  exit 0
+elif (( check_failed )); then
+  echo "Could not check for FlakeOS updates" >&2
+  exit 2
+else
+  echo "FlakeOS is up to date"
+  exit 1
+fi

@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# flakeos:summary=Install Heroic Games Launcher (Epic, GOG, Amazon Prime Gaming) with graphics drivers.
+# flakeos:requires-sudo=true
+
+set -e
+
+echo "Installing Heroic Games Launcher..."
+flakeos-pkg-add heroic-games-launcher-bin steam-devices
+flakeos-install-gaming-gpu-lib32
+
+setsid flakeos-launch-app -- gtk-launch heroic >/dev/null 2>&1 &

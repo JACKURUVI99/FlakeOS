@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# flakeos:summary=Install the NordVPN service with optional GUI.
+# flakeos:requires-sudo=true
+
+echo "Installing NordVPN..."
+flakeos-pkg-add nordvpn-bin
+
+echo "Enabling NordVPN daemon..."
+sudo systemctl enable --now nordvpnd
+
+echo "Adding user to nordvpn group..."
+sudo usermod -aG nordvpn "$USER"
+
+echo -e "\nNordVPN installed! After reboot, run 'nordvpn login' to authenticate."
+
+echo
+gum confirm --affirmative "$(flakeos-i18n common.yes)" --negative "$(flakeos-i18n common.no)" "$(flakeos-i18n nordvpn.rebootNow)" && flakeos-system reboot

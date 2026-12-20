@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# flakeos:summary=Reinstall FlakeOS packages and reset default configs
+# flakeos:requires-sudo=true
+
+set -e
+
+echo -e "This will reinstall all default FlakeOS packages and reset default configs.\nWarning: user config changes will be overwritten.\n"
+
+if gum confirm "Are you sure you want to reinstall and lose config changes?"; then
+  flakeos-reinstall-pkgs
+  flakeos-reinstall-configs
+
+  gum confirm "System has been reinstalled. Reboot?" && flakeos-system reboot
+fi

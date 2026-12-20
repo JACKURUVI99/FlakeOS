@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# flakeos:summary=Work web pages in the agent's own browser, a Chromium on the agent's workspace driven over its DevTools pipe, out of the person's way; --json on any verb prints JSON for programs
+# flakeos:subcommand=open <url> [--new-tab] — Open a page, starting the browser if it is not running, and list its controls in view
+# flakeos:subcommand=controls [--all] [--find text] [--role role] [--limit n] — List the page's links, buttons and fields in view by number, or with --all, --find or --role the whole page's
+# flakeos:subcommand=press <number|name> [--role role] [--text text|-] [--enter] [--confirm] [--no-changes] — Press a control by its number or name, or fill a field or choose an option with --text
+# flakeos:subcommand=download <number|name> [--folder name] [--timeout seconds] [--confirm] — Press a download control and report the saved path and size
+# flakeos:subcommand=type <text|-> [--no-changes] — Type text where the page's focus is
+# flakeos:subcommand=key <combo>... [--confirm] [--no-changes] — Press key combos in the page
+# flakeos:subcommand=scroll <notches> — Scroll the page by wheel notches, positive down, and list the controls then in view
+# flakeos:subcommand=read [--limit chars] — Read the page's text
+# flakeos:subcommand=back — Go back a page
+# flakeos:subcommand=forward — Go forward a page
+# flakeos:subcommand=reload — Reload the page
+# flakeos:subcommand=tabs — List the browser's tabs
+# flakeos:subcommand=tab <number> — Switch to a tab and list its controls in view
+# flakeos:subcommand=close [number] — Close the current tab, or another by number
+# flakeos:subcommand=screenshot [--full] [--jpeg] [--out file] — Capture the page as it is now, even while hidden
+# flakeos:subcommand=dialog accept|dismiss [--text text] [--confirm] — Answer a dialog the page opened
+# flakeos:subcommand=quit — Close the agent's browser
+# flakeos:examples=flakeos agent browser open example.com | flakeos agent browser press 'More information' | flakeos agent browser press Search --text 'night light' --enter | flakeos agent browser controls --find price | flakeos agent browser read | flakeos agent browser screenshot --full
+
+PYTHONPATH="$FLAKEOS_PATH/default/computer${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m flakeos_computer.browser "$@"

@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# flakeos:summary=Pick how dates, times, numbers and units are written
+# flakeos:group=menu
+# flakeos:name=region
+
+set -euo pipefail
+
+current=$(flakeos-region-formats)
+icon=󰃰
+
+# Each row shows a sample, so the choice is made by what it looks like.
+mark() {
+  if [[ $1 == "$current" ]]; then
+    echo "✓"
+  else
+    echo "$icon"
+  fi
+}
+
+same_label=$(flakeos-i18n region.sameAsLanguage)
+same_sample=$(jq -r --arg locale "$(flakeos-language locale)" '.[$locale] // empty' "$FLAKEOS_PATH/default/i18n/format-samples.json")
+
+rows=("$(mark default)"$'\t'"$same_label"$'\t'"$same_sample")
+declare -A codes
+while IFS=$'\t' read -r code name sample; do
+  rows+=("$(mark "$code")"$'\t'"$name"$'\t'"$sample")
+  codes["$name"$'\t'"$sample"]=$code
+done < <(flakeos-region-formats list)
+
+selection=$(printf '%s\n' "${rows[@]}" | flakeos-menu-select "$(flakeos-i18n region.formatsTitle)" -- --width 520 --maxheight 520) || exit 0
+
+if [[ ${selection%%$'\t'*} == "$same_label" ]]; then
+  flakeos-region-formats default
+elif [[ -n ${codes[$selection]:-} ]]; then
+  flakeos-region-formats "${codes[$selection]}"
+fi

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Muse Code
+Comment=Start Muse Code in a terminal
+Exec=flakeos-agent --agent muse --app-id=org.flakeos.muse
+Icon=flakeos-agent-muse
+X-FlakeOS-Titlebar-Icon=flakeos-agent-muse-logo
+StartupWMClass=org.flakeos.muse
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

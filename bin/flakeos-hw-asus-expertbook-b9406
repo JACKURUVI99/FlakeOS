@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# flakeos:summary=Detect ASUS ExpertBook B9406 series laptops on Intel Panther Lake.
+
+flakeos-hw-match "B9406" && flakeos-hw-intel-ptl

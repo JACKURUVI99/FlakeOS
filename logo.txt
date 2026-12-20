@@ -1,0 +1,14 @@
+  sSSs  S.       .S_SSSs     .S    S.     sSSs
+ d%%SP  SS.     .SS~SSSSS   .SS    SS.   d%%SP
+d%S'    S%S     S%S   SSSS  S%S    S&S  d%S'
+S%S     S%S     S%S    S%S  S%S    d*S  S%S
+S&S     S&S     S%S SSSS%S  S&S   .S*S  S&S
+S&S_Ss  S&S     S&S  SSS%S  S&S_sdSSS   S&S_Ss
+S&S~SP  S&S     S&S    S&S  S&S~YSSY%b  S&S~SP
+S&S     S&S     S&S    S&S  S&S    `S%  S&S
+S*b     S*b     S*S    S&S  S*S     S%  S*b
+S*S     S*S.    S*S    S*S  S*S     S&  S*S.
+S*S      SSSbs  S*S    S*S  S*S     S&   SSSbs
+S*S       YSSP  SSS    S*S  S*S     SS    YSSP
+SP                     SP   SP
+Y                      Y    Y

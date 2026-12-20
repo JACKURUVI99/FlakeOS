@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Checking FlakeOS update entrypoint...
+When = PreTransaction
+Depends = flakeos
+Exec = /usr/bin/flakeos-update-pacman-guard
+AbortOnFail

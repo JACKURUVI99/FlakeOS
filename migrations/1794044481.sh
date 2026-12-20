@@ -1,0 +1,9 @@
+echo "Bring up the Anduril BlueChip's speakers and microphones with its own UCM profile"
+
+# alsa-ucm-conf has no profile for the BlueChip, so PipeWire offered only a
+# dummy output. The machine profile now ships in flakeos-settings, and PipeWire
+# only probes a card's UCM profiles when WirePlumber opens it. The speakers also
+# need linux-flakeos-aarch64 7.3-27's tree, which links only the left pair.
+if flakeos-hw-match-device-tree anduril,bluechip; then
+  systemctl --user try-restart wireplumber.service 2>/dev/null || true
+fi

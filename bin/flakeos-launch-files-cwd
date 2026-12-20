@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# flakeos:summary=Launch Files in the active terminal's current directory
+
+exec setsid flakeos-launch-app -- folio "$(flakeos-cmd-terminal-cwd)"

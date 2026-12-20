@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=DeepSeek
+Exec=flakeos-launch-webapp https://chat.deepseek.com/
+StartupWMClass=chrome-chat.deepseek.com__-Default
+Terminal=false
+Type=Application
+Icon=flakeos-agent-dsh
+StartupNotify=true

@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# flakeos:summary=Print the active FlakeOS mirror and package channel
+
+# Arch Linux ARM's mirrors are the same hosts with an arm- prefix.
+if grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*https://(arm-)?stable-mirror\.flakeos\.org/' /etc/pacman.d/mirrorlist; then
+  mirror="stable"
+elif grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*https://(arm-)?rc-mirror\.flakeos\.org/' /etc/pacman.d/mirrorlist; then
+  mirror="rc"
+elif grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*https://(arm-)?mirror\.flakeos\.org/' /etc/pacman.d/mirrorlist; then
+  mirror="edge"
+else
+  mirror="unknown"
+fi
+
+if grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*https://pkgs\.flakeos\.org/stable/' /etc/pacman.conf; then
+  pkgs="stable"
+elif grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*https://pkgs\.flakeos\.org/rc/' /etc/pacman.conf; then
+  pkgs="rc"
+elif grep -Eq '^[[:space:]]*Server[[:space:]]*=[[:space:]]*https://pkgs\.flakeos\.org/edge/' /etc/pacman.conf; then
+  pkgs="edge"
+else
+  pkgs="unknown"
+fi
+
+if [[ $mirror == $pkgs ]]; then
+  echo $mirror
+else
+  echo "$mirror / $pkgs"
+fi

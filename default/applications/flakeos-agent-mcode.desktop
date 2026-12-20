@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=MiniMax Code
+Comment=Start MiniMax Code in a terminal
+Exec=flakeos-agent --agent mcode --app-id=org.flakeos.mcode
+Icon=flakeos-agent-mcode
+X-FlakeOS-Titlebar-Icon=flakeos-agent-mcode-logo
+StartupWMClass=org.flakeos.mcode
+Terminal=false
+Type=Application
+Categories=Development;
+X-FlakeOS-Dock-Click=new

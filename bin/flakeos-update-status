@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# flakeos:summary=Clear the shell update indicator after an update
+# flakeos:hidden=true
+
+# flakeos-update now clears the indicator itself. This stays for an update
+# started by an older flakeos-update: its pipeline was parsed before the
+# upgrade replaced it, and still calls this right after a full upgrade that
+# went through, so there is nothing left for the indicator to show.
+flakeos-shell -q flakeos.system-update clear

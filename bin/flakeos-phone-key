@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# flakeos:summary=Press keys on the phone, such as back, home, recents, enter or notifications
+# flakeos:args=<key>... [--no-changes] [--device serial] [--json]
+# flakeos:examples=flakeos phone key back | flakeos phone key home | flakeos phone key notifications
+
+PYTHONPATH="$FLAKEOS_PATH/default/phone${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m flakeos_phone key "$@"

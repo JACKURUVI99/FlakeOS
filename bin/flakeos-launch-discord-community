@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# flakeos:summary=Open the FlakeOS Discord community in the Discord app or a browser.
+
+invite="https://discord.gg/tXFUdasqhY"
+
+if flakeos-cmd-present discord; then
+  exec setsid flakeos-launch-app -- discord --url -- "discord://-/invite/${invite##*/}"
+else
+  exec flakeos-launch-webapp "$invite"
+fi

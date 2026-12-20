@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# flakeos:summary=Launch or focus on a given web app identified by the window-pattern.
+# flakeos:args=<window-pattern> <url-and-flags...>
+
+if (($# == 0)); then
+  echo "Usage: flakeos-launch-or-focus-webapp [window-pattern] [url-and-flags...]"
+  exit 1
+fi
+
+WINDOW_PATTERN="$1"
+shift
+
+exec flakeos-launch-or-focus "$WINDOW_PATTERN" -- flakeos-launch-webapp "$@"

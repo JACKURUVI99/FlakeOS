@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# flakeos:summary=Rebuild the boot images with the boot splash's current files
+# flakeos:hidden=true
+# flakeos:requires-sudo=true
+
+# The boot splash copies programs and libraries from other packages into the
+# image (etc/initcpio/install/flakeos-splash), which no other rebuild watches.
+# Nothing to rebuild where the HOOKS baseline doesn't name flakeos-splash.
+
+set -euo pipefail
+
+hooks=$(bash -c 'source <(cat -- /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d/*.conf 2>/dev/null) && echo " ${HOOKS[*]} "')
+[[ $hooks == *" flakeos-splash "* ]] || exit 0
+
+if [[ $(flakeos-boot-backend) == none ]]; then
+  mkinitcpio -P
+else
+  flakeos-boot-rebuild
+fi

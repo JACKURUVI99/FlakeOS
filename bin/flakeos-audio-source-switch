@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# flakeos:summary=Cycle to the next media source and transfer playback when the current source is playing
+# flakeos:args=[next|previous]
+# flakeos:examples=flakeos audio source switch | flakeos-audio-source-switch previous
+
+direction="${1:-next}"
+
+case "$direction" in
+  next)
+    flakeos-shell media sourceSwitch
+    ;;
+  previous)
+    flakeos-shell media sourceSwitchPrevious
+    ;;
+  *)
+    echo "Usage: flakeos-audio-source-switch [next|previous]" >&2
+    exit 1
+    ;;
+esac

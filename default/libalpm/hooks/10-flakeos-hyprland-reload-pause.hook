@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = flakeos-settings
+Target = flakeos-settings-dev
+
+[Action]
+Description = Pausing Hyprland config auto-reload for FlakeOS settings update...
+When = PreTransaction
+Depends = flakeos
+Exec = /usr/bin/flakeos-hyprland-reload-guard pause

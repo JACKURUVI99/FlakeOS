@@ -1,0 +1,17 @@
+#!/bin/bash
+
+# flakeos:summary=Send the low battery warning notification and run battery-low hooks.
+# flakeos:args=<percentage>
+# flakeos:hidden=true
+
+set -euo pipefail
+
+if (($# != 1)); then
+  echo "Usage: flakeos-battery-low <percentage>" >&2
+  exit 1
+fi
+
+level=$1
+
+flakeos-notification-send -g 󱐋 -u normal "$(flakeos-i18n battery.lowTitle)" "$(flakeos-i18n battery.lowBody "$level")" -i battery-caution -t 30000
+flakeos-hook battery-low "$level"

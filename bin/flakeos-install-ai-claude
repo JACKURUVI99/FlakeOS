@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# flakeos:summary=Install the Claude desktop app
+# flakeos:requires-sudo=true
+
+set -euo pipefail
+
+echo "Installing Claude..."
+flakeos-pkg-add-curated claude-desktop
+
+echo "Opening Claude..."
+setsid flakeos-launch-app -- /usr/bin/claude-desktop >/dev/null 2>&1 &
+
+echo ""
+echo "Claude has been installed."

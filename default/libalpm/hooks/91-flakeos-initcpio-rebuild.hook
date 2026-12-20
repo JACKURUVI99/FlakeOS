@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = flakeos-settings
+Target = flakeos-settings-dev
+
+[Action]
+Description = Checking FlakeOS initramfs inputs...
+When = PostTransaction
+Depends = flakeos
+Exec = /usr/bin/flakeos-boot-sync-initcpio --pacman-hook
