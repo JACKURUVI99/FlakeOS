@@ -7,6 +7,11 @@
   # System version
   system.stateVersion = "24.05";
 
+  # Import hardware-specific modules
+  imports = [
+    ./hardware/gaming-laptop.nix  # NVIDIA + Razer + Acer Nitro support
+  ];
+
   # Nix settings
   nix = {
     settings = {

@@ -254,6 +254,12 @@
 
         ", Print, exec, grim -g \"$(slurp)\" - | wl-copy"
         "$mod, Print, exec, grim - | wl-copy"
+
+        # Acer Nitro button - toggle performance mode
+        ", XF86Launch4, exec, /etc/flakeos/bin/flakeos-toggle-performance"
+        # Alternative keycodes the Nitro button might use
+        ", XF86Launch3, exec, /etc/flakeos/bin/flakeos-toggle-performance"
+        ", XF86Tools, exec, /etc/flakeos/bin/flakeos-toggle-performance"
       ];
 
       bindm = [

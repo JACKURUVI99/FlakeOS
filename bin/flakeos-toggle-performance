@@ -1,0 +1,45 @@
+#!/bin/bash
+# flakeos-toggle-performance
+# Toggle between balanced and performance modes for Acer Nitro laptops
+# Can be bound to the Nitro button
+
+PROFILE_PATH="/sys/firmware/acpi/platform_profile"
+
+# Check if platform_profile exists
+if [[ ! -f "$PROFILE_PATH" ]]; then
+    # Try alternative path
+    PROFILE_PATH=$(find /sys/class/hwmon -name "platform_profile" 2>/dev/null | head -1)
+    if [[ -z "$PROFILE_PATH" ]]; then
+        flakeos-notification-send "Platform profile not available" --urgency=critical 2>/dev/null || \
+            notify-send "Platform profile not available" "Install acer-wmi-linuwu-dkms-git for fan control"
+        exit 1
+    fi
+fi
+
+# Get current profile
+CURRENT=$(cat "$PROFILE_PATH" 2>/dev/null)
+
+# Toggle
+case "$CURRENT" in
+    "performance")
+        echo "balanced" | sudo tee "$PROFILE_PATH" >/dev/null
+        flakeos-notification-send "🌿 Balanced Mode" "Switched to balanced power profile" 2>/dev/null || \
+            notify-send "🌿 Balanced Mode" "Switched to balanced power profile"
+        ;;
+    "balanced")
+        echo "performance" | sudo tee "$PROFILE_PATH" >/dev/null
+        flakeos-notification-send "🔥 Performance Mode" "Switched to performance profile - Fans will run faster" 2>/dev/null || \
+            notify-send "🔥 Performance Mode" "Switched to performance profile"
+        ;;
+    "low-power"|"quiet")
+        echo "balanced" | sudo tee "$PROFILE_PATH" >/dev/null
+        flakeos-notification-send "🌿 Balanced Mode" "Switched from quiet to balanced" 2>/dev/null || \
+            notify-send "🌿 Balanced Mode" "Switched from quiet to balanced"
+        ;;
+    *)
+        # Unknown state, try performance
+        echo "performance" | sudo tee "$PROFILE_PATH" >/dev/null
+        flakeos-notification-send "🔥 Performance Mode" "Activated performance profile" 2>/dev/null || \
+            notify-send "🔥 Performance Mode" "Activated performance profile"
+        ;;
+esac
